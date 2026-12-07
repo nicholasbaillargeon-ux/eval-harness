@@ -9,6 +9,10 @@ evalh ab golden/ticket_routing.yaml prompts/routing/v2.yaml prompts/routing/v3.y
 
 Exit code 0 = no significant regression, 1 = the gate failed, 2 = bad input. Drop it into CI as is.
 
+**Showcase site:** http://192.168.1.149:8120 (on my home network only; it won't open from
+elsewhere). It's the backtest results, scorers, case-by-case diffs and reports in one page.
+Build it yourself with `scripts/build_site.py` and serve it with `deploy/run.sh`.
+
 ## Pieces
 
 | Piece | File | What it does |
