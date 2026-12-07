@@ -18,7 +18,7 @@ Exit code 0 = no significant regression, 1 = the gate failed, 2 = bad input. Dro
 | Providers | `evalh/providers.py` | Any OpenAI-compatible endpoint (LiteLLM here). Retries, disk cache, latency, tokens, cost from the gateway's `x-litellm-response-cost` header. |
 | Scorers | `evalh/scorers.py` | `exact_match`, `field_accuracy` (number/date/fuzzy/code/set normalisers), `classification` (P/R/F1, macro, confusion matrix), `llm_judge` (rubric + required points, 1–5). |
 | Runner | `evalh/runner.py` | Concurrent run, per-case records, p50/p95 latency, cost, tokens → `runs/*.json`. |
-| Compare | `evalh/compare.py` | Metric deltas, per-case flips, paired bootstrap 95% CI, exact McNemar test, verdict + gate. |
+| Compare | `evalh/compare.py` | Metric deltas, per-case flips, exact sign test (McNemar for pass/fail) for the verdict, paired bootstrap 95% CI for the size, unscored-case handling, gate. |
 | Report | `evalh/report.py` | Self-contained HTML: verdict, metrics, ops, case-by-case diff. |
 
 ## Commands
