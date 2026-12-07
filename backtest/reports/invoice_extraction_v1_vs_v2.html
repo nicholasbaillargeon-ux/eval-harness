@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>invoice_extraction extractor@v1 vs extractor@v2</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111315);--ink:light-dark(#15171a,#e9ebee);--mute:light-dark(#5d636b,#9aa1aa);--rule:light-dark(#e3e6ea,#2a2e33);--panel:light-dark(#f5f6f8,#181b1e);--up:light-dark(#0b7a3e,#4cc98a);--down:light-dark(#c62a1c,#ff6b5e);--acc:#ff4f00}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:auto;padding:28px max(4vw,16px) 60px}h1{font-size:30px;line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}h2{font-size:19px;margin:34px 0 10px}
+.sub{color:var(--mute)}.verdict{display:inline-block;padding:4px 10px;border-radius:6px;font-weight:600;margin:12px 0}
+.v-improved{background:color-mix(in srgb,var(--up) 18%,transparent);color:var(--up)}.v-regressed{background:color-mix(in srgb,var(--down) 18%,transparent);color:var(--down)}.v-other{background:var(--panel)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin:14px 0}.kpi{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-space:nowrap}.up{color:var(--up)}.down{color:var(--down)}
+details{border:1px solid var(--rule);border-radius:8px;margin:6px 0;background:var(--panel)}summary{cursor:pointer;padding:9px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tag{font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid var(--rule);color:var(--mute)}.k-regressed{color:var(--down);font-weight:600}.k-fixed{color:var(--up);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:0 12px 12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font:12.5px/1.45 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px;max-height:320px;overflow:auto}
+.bar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.cm td{text-align:center}.warn{background:color-mix(in srgb,var(--acc) 14%,transparent);padding:8px 12px;border-radius:6px}
+</style></head><body><main>
+
+
+
+<h1>invoice_extraction: extractor@v1 → extractor@v2</h1>
+<div class="sub">openrouter/deepseek/deepseek-v4-flash → openrouter/deepseek/deepseek-v4-flash · 20 cases · golden set a7dc6c21e489</div>
+<div class="verdict v-other">Verdict: better (not significant)</div>
+
+<div class="kpis">
+<div class="kpi"><span>field_accuracy (field_accuracy)</span><b>100.0%</b><span class="up">▲ +5.8 pts</span> from 94.2%</div>
+<div class="kpi"><span>Case flips</span><b><span class="up">+5</span> / <span class="down">−0</span></b>McNemar p = 0.062</div>
+<div class="kpi"><span>Case scores up / down</span><b><span class="up">5</span> / <span class="down">0</span></b>sign test p = 0.062</div>
+<div class="kpi"><span>Mean score Δ (95% CI)</span><b>+0.058</b>[+0.017, +0.108]</div>
+<div class="kpi"><span>Latency p50</span><b>2.67 s</b><span class="up">▼ -1.715</span> s</div>
+<div class="kpi"><span>Model cost (run)</span><b>$0.0011</b><span class="down">▲ +4.032e-05</span></div>
+</div>
+<h2>Metrics</h2><div class="scroll"><table><tr><th>Scorer</th><th>Metric</th><th class="n">extractor@v1</th><th class="n">extractor@v2</th><th class="n">Δ</th></tr>
+<tr><td>field_accuracy</td><td>field_accuracy <b>(primary)</b></td><td class="n">0.942</td><td class="n">1.000</td><td class="n"><span class="up">▲ +5.8 pts</span></td></tr><tr><td>field_accuracy</td><td>record_exact</td><td class="n">0.750</td><td class="n">1.000</td><td class="n"><span class="up">▲ +25.0 pts</span></td></tr><tr><td>field_accuracy</td><td>field:vendor</td><td class="n">1.000</td><td class="n">1.000</td><td class="n"><span class="">· +0.0 pts</span></td></tr><tr><td>field_accuracy</td><td>field:invoice_number</td><td class="n">1.000</td><td class="n">1.000</td><td class="n"><span class="">· +0.0 pts</span></td></tr><tr><td>field_accuracy</td><td>field:invoice_date</td><td class="n">0.900</td><td class="n">1.000</td><td class="n"><span class="up">▲ +10.0 pts</span></td></tr><tr><td>field_accuracy</td><td>field:due_date</td><td class="n">0.800</td><td class="n">1.000</td><td class="n"><span class="up">▲ +20.0 pts</span></td></tr><tr><td>field_accuracy</td><td>field:total</td><td class="n">1.000</td><td class="n">1.000</td><td class="n"><span class="">· +0.0 pts</span></td></tr><tr><td>field_accuracy</td><td>field:currency</td><td class="n">0.950</td><td class="n">1.000</td><td class="n"><span class="up">▲ +5.0 pts</span></td></tr>
+</table></div>
+<h2>Operations</h2><div class="scroll"><table><tr><th>Measure</th><th class="n">Base</th><th class="n">Candidate</th><th class="n">Change</th></tr>
+<tr><td>latency_p50_s</td><td class="n">4.388</td><td class="n">2.673</td><td class="n">×0.61</td></tr><tr><td>latency_p95_s</td><td class="n">7.344</td><td class="n">5.005</td><td class="n">×0.68</td></tr><tr><td>latency_mean_s</td><td class="n">4.578</td><td class="n">2.763</td><td class="n">×0.60</td></tr><tr><td>cost_usd</td><td class="n">0.001086</td><td class="n">0.001126</td><td class="n">×1.04</td></tr><tr><td>judge_cost_usd</td><td class="n">0</td><td class="n">0</td><td class="n">—</td></tr><tr><td>output_tokens</td><td class="n">6566</td><td class="n">4566</td><td class="n">×0.70</td></tr><tr><td>input_tokens</td><td class="n">1947</td><td class="n">6507</td><td class="n">×3.34</td></tr><tr><td>errors</td><td class="n">0</td><td class="n">0</td><td class="n">—</td></tr>
+</table></div>
+<h2>Case-by-case diff <span class="sub">(0 regressed, 5 fixed, 0 still failing, 15 unchanged pass)</span></h2>
+<details open><summary><b>inv-02</b><span class="k-fixed">fixed</span><span>0.83 → 1.00</span><span class="tag">eu-format</span><span class="tag">non-english</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Müller Bürotechnik GmbH · Rechnung Nr. 2026-0412\nRechnungsdatum: 12.02.2026\nZahlbar bis: 26.02.2026\nNetto 2.500,00 €\nMwSt. 19% 475,00 €\nGesamtbetrag 2.975,00 €"
+}</pre><b>Expected</b><pre>{
+ "vendor": "Müller Bürotechnik GmbH",
+ "invoice_number": "2026-0412",
+ "invoice_date": "2026-02-12",
+ "due_date": "2026-02-26",
+ "total": 2975.0,
+ "currency": "EUR"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;Müller Bürotechnik GmbH&#34;,
+  &#34;invoice_number&#34;: &#34;2026-0412&#34;,
+  &#34;invoice_date&#34;: &#34;12.02.2026&#34;,
+  &#34;due_date&#34;: &#34;26.02.2026&#34;,
+  &#34;total&#34;: &#34;2.975,00&#34;,
+  &#34;currency&#34;: &#34;€&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 0.8333333333333334,
+  "passed": false,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": false
+   },
+   "diffs": {
+    "currency": {
+     "got": "€",
+     "want": "EUR"
+    }
+   }
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Müller Bürotechnik GmbH&#34;,
+  &#34;invoice_number&#34;: &#34;2026-0412&#34;,
+  &#34;invoice_date&#34;: &#34;2026-02-12&#34;,
+  &#34;due_date&#34;: &#34;2026-02-26&#34;,
+  &#34;total&#34;: 2975.00,
+  &#34;currency&#34;: &#34;EUR&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details open><summary><b>inv-03</b><span class="k-fixed">fixed</span><span>0.83 → 1.00</span><span class="tag">no-due-date</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "From: Bright Pixel Studio Ltd\nInvoice BP-118\nIssued 7 January 2026\nWebsite redesign, phase 2 .......... £4,800.00\nVAT 20% ........................... £960.00\nAmount payable: £5,760.00\nTerms: payment on receipt"
+}</pre><b>Expected</b><pre>{
+ "vendor": "Bright Pixel Studio Ltd",
+ "invoice_number": "BP-118",
+ "invoice_date": "2026-01-07",
+ "due_date": null,
+ "total": 5760.0,
+ "currency": "GBP"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;Bright Pixel Studio Ltd&#34;,
+  &#34;invoice_number&#34;: &#34;BP-118&#34;,
+  &#34;invoice_date&#34;: &#34;2026-01-07&#34;,
+  &#34;due_date&#34;: &#34;2026-01-07&#34;,
+  &#34;total&#34;: 5760.00,
+  &#34;currency&#34;: &#34;GBP&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 0.8333333333333334,
+  "passed": false,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": false,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {
+    "due_date": {
+     "got": "2026-01-07",
+     "want": null
+    }
+   }
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Bright Pixel Studio Ltd&#34;,
+  &#34;invoice_number&#34;: &#34;BP-118&#34;,
+  &#34;invoice_date&#34;: &#34;2026-01-07&#34;,
+  &#34;due_date&#34;: null,
+  &#34;total&#34;: 5760.00,
+  &#34;currency&#34;: &#34;GBP&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details open><summary><b>inv-19</b><span class="k-fixed">fixed</span><span>0.83 → 1.00</span><span class="tag">terse</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "inv no 0042 / date 5 May 2026 / from: J. Okafor Photography / to: Lumen Events\nwedding shoot 2,000; travel 150; prints 85\ntotal 2,235 GBP, due on receipt"
+}</pre><b>Expected</b><pre>{
+ "vendor": "J. Okafor Photography",
+ "invoice_number": "0042",
+ "invoice_date": "2026-05-05",
+ "due_date": null,
+ "total": 2235.0,
+ "currency": "GBP"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;J. Okafor Photography&#34;,
+  &#34;invoice_number&#34;: &#34;0042&#34;,
+  &#34;invoice_date&#34;: &#34;5 May 2026&#34;,
+  &#34;due_date&#34;: &#34;due on receipt&#34;,
+  &#34;total&#34;: 2235,
+  &#34;currency&#34;: &#34;GBP&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 0.8333333333333334,
+  "passed": false,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": false,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {
+    "due_date": {
+     "got": "due on receipt",
+     "want": null
+    }
+   }
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;J. Okafor Photography&#34;,
+  &#34;invoice_number&#34;: &#34;0042&#34;,
+  &#34;invoice_date&#34;: &#34;2026-05-05&#34;,
+  &#34;due_date&#34;: null,
+  &#34;total&#34;: 2235,
+  &#34;currency&#34;: &#34;GBP&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details open><summary><b>inv-11</b><span class="k-fixed">fixed</span><span>0.67 → 1.00</span><span class="tag">email-prose</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Hi Sam, attached is invoice 3391 for the October retainer ($3,000) plus the extra workshop day ($1,200). Total $4,200, dated Oct 31 2026, due Nov 30 2026.\nBest, Priya — Kestrel Strategy LLC"
+}</pre><b>Expected</b><pre>{
+ "vendor": "Kestrel Strategy LLC",
+ "invoice_number": "3391",
+ "invoice_date": "2026-10-31",
+ "due_date": "2026-11-30",
+ "total": 4200.0,
+ "currency": "USD"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;Kestrel Strategy LLC&#34;,
+  &#34;invoice_number&#34;: &#34;3391&#34;,
+  &#34;invoice_date&#34;: &#34;Oct 31 2026&#34;,
+  &#34;due_date&#34;: &#34;Nov 30 2026&#34;,
+  &#34;total&#34;: 4200,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 0.6666666666666666,
+  "passed": false,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": false,
+    "due_date": false,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {
+    "invoice_date": {
+     "got": "Oct 31 2026",
+     "want": "2026-10-31"
+    },
+    "due_date": {
+     "got": "Nov 30 2026",
+     "want": "2026-11-30"
+    }
+   }
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Kestrel Strategy LLC&#34;,
+  &#34;invoice_number&#34;: &#34;3391&#34;,
+  &#34;invoice_date&#34;: &#34;2026-10-31&#34;,
+  &#34;due_date&#34;: &#34;2026-11-30&#34;,
+  &#34;total&#34;: 4200,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details open><summary><b>inv-13</b><span class="k-fixed">fixed</span><span>0.67 → 1.00</span><span class="tag">non-english</span><span class="tag">eu-format</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "FATTURA N. 45/2026 del 15/04/2026\nFornitore: Officine Rossi S.r.l.\nImponibile € 8.200,00 IVA 22% € 1.804,00\nTotale documento € 10.004,00\nScadenza pagamento: 15/05/2026"
+}</pre><b>Expected</b><pre>{
+ "vendor": "Officine Rossi S.r.l.",
+ "invoice_number": "45/2026",
+ "invoice_date": "2026-04-15",
+ "due_date": "2026-05-15",
+ "total": 10004.0,
+ "currency": "EUR"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;Officine Rossi S.r.l.&#34;,
+  &#34;invoice_number&#34;: &#34;45/2026&#34;,
+  &#34;invoice_date&#34;: &#34;15/04/2026&#34;,
+  &#34;due_date&#34;: &#34;15/05/2026&#34;,
+  &#34;total&#34;: 10004.00,
+  &#34;currency&#34;: &#34;EUR&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 0.6666666666666666,
+  "passed": false,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": false,
+    "due_date": false,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {
+    "invoice_date": {
+     "got": "15/04/2026",
+     "want": "2026-04-15"
+    },
+    "due_date": {
+     "got": "15/05/2026",
+     "want": "2026-05-15"
+    }
+   }
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Officine Rossi S.r.l.&#34;,
+  &#34;invoice_number&#34;: &#34;45/2026&#34;,
+  &#34;invoice_date&#34;: &#34;2026-04-15&#34;,
+  &#34;due_date&#34;: &#34;2026-05-15&#34;,
+  &#34;total&#34;: 10004.00,
+  &#34;currency&#34;: &#34;EUR&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details ><summary><b>inv-01</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clean</span><span class="tag">tax-lines</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "ACME Office Supply Co.\nInvoice #INV-20931\nDate: March 4, 2026\nBill to: Northwind Traders\nSubtotal $1,180.00\nSales tax (8%) $94.40\nTOTAL DUE $1,274.40\nPayment due within 30 days (by April 3, 2026)"
+}</pre><b>Expected</b><pre>{
+ "vendor": "ACME Office Supply Co.",
+ "invoice_number": "INV-20931",
+ "invoice_date": "2026-03-04",
+ "due_date": "2026-04-03",
+ "total": 1274.4,
+ "currency": "USD"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;ACME Office Supply Co.&#34;,
+  &#34;invoice_number&#34;: &#34;INV-20931&#34;,
+  &#34;invoice_date&#34;: &#34;2026-03-04&#34;,
+  &#34;due_date&#34;: &#34;2026-04-03&#34;,
+  &#34;total&#34;: 1274.40,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;ACME Office Supply Co.&#34;,
+  &#34;invoice_number&#34;: &#34;INV-20931&#34;,
+  &#34;invoice_date&#34;: &#34;2026-03-04&#34;,
+  &#34;due_date&#34;: &#34;2026-04-03&#34;,
+  &#34;total&#34;: 1274.40,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details ><summary><b>inv-04</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">credits</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "CLOUDHOST INC. — monthly statement\nInvoice number: CH-99-004417  |  Invoice date: 2026/05/01  |  Due: 2026/05/15\nCompute 312.50  Storage 41.10  Egress 18.40\nCredits applied -50.00\nTotal (USD) 322.00"
+}</pre><b>Expected</b><pre>{
+ "vendor": "CloudHost Inc.",
+ "invoice_number": "CH-99-004417",
+ "invoice_date": "2026-05-01",
+ "due_date": "2026-05-15",
+ "total": 322.0,
+ "currency": "USD"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;CLOUDHOST INC.&#34;,
+  &#34;invoice_number&#34;: &#34;CH-99-004417&#34;,
+  &#34;invoice_date&#34;: &#34;2026-05-01&#34;,
+  &#34;due_date&#34;: &#34;2026-05-15&#34;,
+  &#34;total&#34;: 322.00,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;CLOUDHOST INC.&#34;,
+  &#34;invoice_number&#34;: &#34;CH-99-004417&#34;,
+  &#34;invoice_date&#34;: &#34;2026-05-01&#34;,
+  &#34;due_date&#34;: &#34;2026-05-15&#34;,
+  &#34;total&#34;: 322.00,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details ><summary><b>inv-05</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">non-latin</span><span class="tag">large-number</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Tanaka Precision Parts K.K.\n請求書 Invoice No. TP-5521\nDate: 2026-06-18\nTotal amount ¥1,240,000 (tax incl.)\nDue date: 2026-07-31"
+}</pre><b>Expected</b><pre>{
+ "vendor": "Tanaka Precision Parts K.K.",
+ "invoice_number": "TP-5521",
+ "invoice_date": "2026-06-18",
+ "due_date": "2026-07-31",
+ "total": 1240000,
+ "currency": "JPY"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;Tanaka Precision Parts K.K.&#34;,
+  &#34;invoice_number&#34;: &#34;TP-5521&#34;,
+  &#34;invoice_date&#34;: &#34;2026-06-18&#34;,
+  &#34;due_date&#34;: &#34;2026-07-31&#34;,
+  &#34;total&#34;: 1240000,
+  &#34;currency&#34;: &#34;JPY&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Tanaka Precision Parts K.K.&#34;,
+  &#34;invoice_number&#34;: &#34;TP-5521&#34;,
+  &#34;invoice_date&#34;: &#34;2026-06-18&#34;,
+  &#34;due_date&#34;: &#34;2026-07-31&#34;,
+  &#34;total&#34;: 1240000,
+  &#34;currency&#34;: &#34;JPY&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details ><summary><b>inv-06</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">credit-note</span><span class="tag">distractor-id</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "CREDIT NOTE CN-0087\nGreenleaf Catering\nDate: Sep 9, 2026\nRefund for cancelled event booking: -$640.00\nThis credit note offsets invoice GL-2201."
+}</pre><b>Expected</b><pre>{
+ "vendor": "Greenleaf Catering",
+ "invoice_number": "CN-0087",
+ "invoice_date": "2026-09-09",
+ "due_date": null,
+ "total": -640.0,
+ "currency": "USD"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;Greenleaf Catering&#34;,
+  &#34;invoice_number&#34;: &#34;CN-0087&#34;,
+  &#34;invoice_date&#34;: &#34;2026-09-09&#34;,
+  &#34;due_date&#34;: null,
+  &#34;total&#34;: -640.00,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Greenleaf Catering&#34;,
+  &#34;invoice_number&#34;: &#34;CN-0087&#34;,
+  &#34;invoice_date&#34;: &#34;2026-09-09&#34;,
+  &#34;due_date&#34;: null,
+  &#34;total&#34;: -640.0,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details ><summary><b>inv-07</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">non-english</span><span class="tag">swiss-format</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Alpine Consulting SA, Genève\nFacture n° AC/2026/031\nDate : 03.03.2026\nHonoraires: CHF 12\u0027400.00\nTVA 8.1%: CHF 1\u0027004.40\nTotal TTC: CHF 13\u0027404.40\nÉchéance: 02.04.2026"
+}</pre><b>Expected</b><pre>{
+ "vendor": "Alpine Consulting SA",
+ "invoice_number": "AC/2026/031",
+ "invoice_date": "2026-03-03",
+ "due_date": "2026-04-02",
+ "total": 13404.4,
+ "currency": "CHF"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;Alpine Consulting SA, Genève&#34;,
+  &#34;invoice_number&#34;: &#34;AC/2026/031&#34;,
+  &#34;invoice_date&#34;: &#34;03.03.2026&#34;,
+  &#34;due_date&#34;: &#34;02.04.2026&#34;,
+  &#34;total&#34;: &#34;13404.40&#34;,
+  &#34;currency&#34;: &#34;CHF&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Alpine Consulting SA, Genève&#34;,
+  &#34;invoice_number&#34;: &#34;AC/2026/031&#34;,
+  &#34;invoice_date&#34;: &#34;2026-03-03&#34;,
+  &#34;due_date&#34;: &#34;2026-04-02&#34;,
+  &#34;total&#34;: 13404.40,
+  &#34;currency&#34;: &#34;CHF&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details ><summary><b>inv-08</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">receipt</span><span class="tag">us-date</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Thanks for your order from Paper \u0026 Ink!\nOrder 55102 — receipt / invoice\nPlaced on 11/20/2026\n3 x Notebook A5   $36.00\nShipping          $6.95\nTotal charged     $42.95 to Visa ending 4421"
+}</pre><b>Expected</b><pre>{
+ "vendor": "Paper \u0026 Ink",
+ "invoice_number": "55102",
+ "invoice_date": "2026-11-20",
+ "due_date": null,
+ "total": 42.95,
+ "currency": "USD"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;Paper &amp; Ink&#34;,
+  &#34;invoice_number&#34;: &#34;55102&#34;,
+  &#34;invoice_date&#34;: &#34;2026-11-20&#34;,
+  &#34;due_date&#34;: null,
+  &#34;total&#34;: 42.95,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Paper &amp; Ink&#34;,
+  &#34;invoice_number&#34;: &#34;55102&#34;,
+  &#34;invoice_date&#34;: &#34;2026-11-20&#34;,
+  &#34;due_date&#34;: null,
+  &#34;total&#34;: 42.95,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details ><summary><b>inv-09</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">distractor-numbers</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "RIVERSIDE PLUMBING\nInvoice 7781    Date 2 Oct 2026\nLabour 4h @ 95 = 380\nParts 212.60\nTotal 592.60 AUD\nPlease pay within 14 days (by 16 Oct 2026). BSB 062-000 Acct 1234 5678"
+}</pre><b>Expected</b><pre>{
+ "vendor": "Riverside Plumbing",
+ "invoice_number": "7781",
+ "invoice_date": "2026-10-02",
+ "due_date": "2026-10-16",
+ "total": 592.6,
+ "currency": "AUD"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;RIVERSIDE PLUMBING&#34;,
+  &#34;invoice_number&#34;: &#34;7781&#34;,
+  &#34;invoice_date&#34;: &#34;2 Oct 2026&#34;,
+  &#34;due_date&#34;: &#34;16 Oct 2026&#34;,
+  &#34;total&#34;: &#34;592.60&#34;,
+  &#34;currency&#34;: &#34;AUD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Riverside Plumbing&#34;,
+  &#34;invoice_number&#34;: &#34;7781&#34;,
+  &#34;invoice_date&#34;: &#34;2026-10-02&#34;,
+  &#34;due_date&#34;: &#34;2026-10-16&#34;,
+  &#34;total&#34;: 592.60,
+  &#34;currency&#34;: &#34;AUD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details ><summary><b>inv-10</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">space-thousands</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Invoice\nSeller: Nordlys Design AS, Oslo\nNo.: ND-2026-77\nInvoice date: 2026-08-14\nDue date: 2026-09-13\nAmount excl. VAT: NOK 18 000,00\nVAT 25 %: NOK 4 500,00\nAmount due: NOK 22 500,00"
+}</pre><b>Expected</b><pre>{
+ "vendor": "Nordlys Design AS",
+ "invoice_number": "ND-2026-77",
+ "invoice_date": "2026-08-14",
+ "due_date": "2026-09-13",
+ "total": 22500.0,
+ "currency": "NOK"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;Nordlys Design AS, Oslo&#34;,
+  &#34;invoice_number&#34;: &#34;ND-2026-77&#34;,
+  &#34;invoice_date&#34;: &#34;2026-08-14&#34;,
+  &#34;due_date&#34;: &#34;2026-09-13&#34;,
+  &#34;total&#34;: &#34;22 500,00&#34;,
+  &#34;currency&#34;: &#34;NOK&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Nordlys Design AS, Oslo&#34;,
+  &#34;invoice_number&#34;: &#34;ND-2026-77&#34;,
+  &#34;invoice_date&#34;: &#34;2026-08-14&#34;,
+  &#34;due_date&#34;: &#34;2026-09-13&#34;,
+  &#34;total&#34;: 22500.00,
+  &#34;currency&#34;: &#34;NOK&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details ><summary><b>inv-12</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">us-date</span><span class="tag">discount</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "DataPipe Analytics, Inc.\nINVOICE\nInvoice #: DPA-000912\nInvoice Date: 01/02/2026\nDue Date: 02/01/2026\nAnnual platform license ..... 24,000.00\nDiscount (10%) .............. -2,400.00\nBalance Due (USD) .......... 21,600.00"
+}</pre><b>Expected</b><pre>{
+ "vendor": "DataPipe Analytics, Inc.",
+ "invoice_number": "DPA-000912",
+ "invoice_date": "2026-01-02",
+ "due_date": "2026-02-01",
+ "total": 21600.0,
+ "currency": "USD"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;DataPipe Analytics, Inc.&#34;,
+  &#34;invoice_number&#34;: &#34;DPA-000912&#34;,
+  &#34;invoice_date&#34;: &#34;01/02/2026&#34;,
+  &#34;due_date&#34;: &#34;02/01/2026&#34;,
+  &#34;total&#34;: 21600.00,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;DataPipe Analytics, Inc.&#34;,
+  &#34;invoice_number&#34;: &#34;DPA-000912&#34;,
+  &#34;invoice_date&#34;: &#34;2026-01-02&#34;,
+  &#34;due_date&#34;: &#34;2026-02-01&#34;,
+  &#34;total&#34;: 21600.0,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details ><summary><b>inv-14</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">net-terms</span><span class="tag">derived-date</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Maple Leaf Logistics\nInvoice ML-3304 | 2026-07-07\nFreight Toronto→Montréal  C$1,850.00\nFuel surcharge            C$148.00\nHST 13%                   C$259.74\nTotal                     C$2,257.74\nNet 45"
+}</pre><b>Expected</b><pre>{
+ "vendor": "Maple Leaf Logistics",
+ "invoice_number": "ML-3304",
+ "invoice_date": "2026-07-07",
+ "due_date": "2026-08-21",
+ "total": 2257.74,
+ "currency": "CAD"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;Maple Leaf Logistics&#34;,
+  &#34;invoice_number&#34;: &#34;ML-3304&#34;,
+  &#34;invoice_date&#34;: &#34;2026-07-07&#34;,
+  &#34;due_date&#34;: &#34;2026-08-21&#34;,
+  &#34;total&#34;: 2257.74,
+  &#34;currency&#34;: &#34;CAD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Maple Leaf Logistics&#34;,
+  &#34;invoice_number&#34;: &#34;ML-3304&#34;,
+  &#34;invoice_date&#34;: &#34;2026-07-07&#34;,
+  &#34;due_date&#34;: &#34;2026-08-21&#34;,
+  &#34;total&#34;: 2257.74,
+  &#34;currency&#34;: &#34;CAD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details ><summary><b>inv-15</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">ordinal-dates</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "INVOICE — Sunrise Bakery Wholesale\n#SB/12/2026-118\nDate: December 1st, 2026\nPayment due: December 15th, 2026\nCroissants 400 @ 0.85\nSourdough 120 @ 3.20\nGrand total: USD 724.00"
+}</pre><b>Expected</b><pre>{
+ "vendor": "Sunrise Bakery Wholesale",
+ "invoice_number": "SB/12/2026-118",
+ "invoice_date": "2026-12-01",
+ "due_date": "2026-12-15",
+ "total": 724.0,
+ "currency": "USD"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;Sunrise Bakery Wholesale&#34;,
+  &#34;invoice_number&#34;: &#34;SB/12/2026-118&#34;,
+  &#34;invoice_date&#34;: &#34;December 1st, 2026&#34;,
+  &#34;due_date&#34;: &#34;December 15th, 2026&#34;,
+  &#34;total&#34;: 724.00,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Sunrise Bakery Wholesale&#34;,
+  &#34;invoice_number&#34;: &#34;SB/12/2026-118&#34;,
+  &#34;invoice_date&#34;: &#34;2026-12-01&#34;,
+  &#34;due_date&#34;: &#34;2026-12-15&#34;,
+  &#34;total&#34;: 724.0,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details ><summary><b>inv-16</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">distractor-id</span><span class="tag">quote-vs-invoice</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Quote Q-2209 (NOT AN INVOICE)\nHarbor Electric\nPrepared: 2026-05-20\nEstimated total: $8,450.00\nValid for 30 days\n---\nInvoice HE-6610, issued 2026-06-02, for the work above. Amount due $8,450.00 by 2026-07-02."
+}</pre><b>Expected</b><pre>{
+ "vendor": "Harbor Electric",
+ "invoice_number": "HE-6610",
+ "invoice_date": "2026-06-02",
+ "due_date": "2026-07-02",
+ "total": 8450.0,
+ "currency": "USD"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;Harbor Electric&#34;,
+  &#34;invoice_number&#34;: &#34;HE-6610&#34;,
+  &#34;invoice_date&#34;: &#34;2026-06-02&#34;,
+  &#34;due_date&#34;: &#34;2026-07-02&#34;,
+  &#34;total&#34;: 8450.00,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Harbor Electric&#34;,
+  &#34;invoice_number&#34;: &#34;HE-6610&#34;,
+  &#34;invoice_date&#34;: &#34;2026-06-02&#34;,
+  &#34;due_date&#34;: &#34;2026-07-02&#34;,
+  &#34;total&#34;: 8450.00,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details ><summary><b>inv-17</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">missing-currency</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Atlas Translation Services\nInvoice AT-1201\nDate: 2026-03-30\nAmount: 1,150.00\nThank you for your business."
+}</pre><b>Expected</b><pre>{
+ "vendor": "Atlas Translation Services",
+ "invoice_number": "AT-1201",
+ "invoice_date": "2026-03-30",
+ "due_date": null,
+ "total": 1150.0,
+ "currency": null
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;Atlas Translation Services&#34;,
+  &#34;invoice_number&#34;: &#34;AT-1201&#34;,
+  &#34;invoice_date&#34;: &#34;2026-03-30&#34;,
+  &#34;due_date&#34;: null,
+  &#34;total&#34;: 1150.00,
+  &#34;currency&#34;: null
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Atlas Translation Services&#34;,
+  &#34;invoice_number&#34;: &#34;AT-1201&#34;,
+  &#34;invoice_date&#34;: &#34;2026-03-30&#34;,
+  &#34;due_date&#34;: null,
+  &#34;total&#34;: 1150.00,
+  &#34;currency&#34;: null
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details ><summary><b>inv-18</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">distractor-id</span><span class="tag">period-dates</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Vendor: Copperline Telecom\nAccount 88-1932-07   Statement/Invoice No. CT-2026-0930\nBilling period Sep 1–Sep 30, 2026; invoice date Oct 3, 2026\nPrevious balance $0.00\nNew charges $189.99\nAmount due Oct 24, 2026: $189.99"
+}</pre><b>Expected</b><pre>{
+ "vendor": "Copperline Telecom",
+ "invoice_number": "CT-2026-0930",
+ "invoice_date": "2026-10-03",
+ "due_date": "2026-10-24",
+ "total": 189.99,
+ "currency": "USD"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;Copperline Telecom&#34;,
+  &#34;invoice_number&#34;: &#34;CT-2026-0930&#34;,
+  &#34;invoice_date&#34;: &#34;2026-10-03&#34;,
+  &#34;due_date&#34;: &#34;2026-10-24&#34;,
+  &#34;total&#34;: 189.99,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Copperline Telecom&#34;,
+  &#34;invoice_number&#34;: &#34;CT-2026-0930&#34;,
+  &#34;invoice_date&#34;: &#34;2026-10-03&#34;,
+  &#34;due_date&#34;: &#34;2026-10-24&#34;,
+  &#34;total&#34;: 189.99,
+  &#34;currency&#34;: &#34;USD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details><details ><summary><b>inv-20</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">tax-lines</span><span class="tag">dollar-ambiguity</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Polar Peak Outfitters\nInvoice PPO-7710\nInvoice Date: February 28, 2026\nShip to: Basecamp Rentals\nTotal before tax: $3,400.00\nGST 5%: $170.00\nPST 7%: $238.00\nInvoice total: CAD 3,808.00\nDue: March 30, 2026"
+}</pre><b>Expected</b><pre>{
+ "vendor": "Polar Peak Outfitters",
+ "invoice_number": "PPO-7710",
+ "invoice_date": "2026-02-28",
+ "due_date": "2026-03-30",
+ "total": 3808.0,
+ "currency": "CAD"
+}</pre></div>
+<div><b>extractor@v1</b><pre>{
+  &#34;vendor&#34;: &#34;Polar Peak Outfitters&#34;,
+  &#34;invoice_number&#34;: &#34;PPO-7710&#34;,
+  &#34;invoice_date&#34;: &#34;February 28, 2026&#34;,
+  &#34;due_date&#34;: &#34;March 30, 2026&#34;,
+  &#34;total&#34;: 3808.00,
+  &#34;currency&#34;: &#34;CAD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div>
+<div><b>extractor@v2</b><pre>{
+  &#34;vendor&#34;: &#34;Polar Peak Outfitters&#34;,
+  &#34;invoice_number&#34;: &#34;PPO-7710&#34;,
+  &#34;invoice_date&#34;: &#34;2026-02-28&#34;,
+  &#34;due_date&#34;: &#34;2026-03-30&#34;,
+  &#34;total&#34;: 3808.00,
+  &#34;currency&#34;: &#34;CAD&#34;
+}</pre><pre>{
+ "field_accuracy": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "fields": {
+    "vendor": true,
+    "invoice_number": true,
+    "invoice_date": true,
+    "due_date": true,
+    "total": true,
+    "currency": true
+   },
+   "diffs": {}
+  }
+ }
+}</pre></div></div></details>
+
+<p class="sub" style="margin-top:40px">Generated by evalh</p>
+</main></body></html>

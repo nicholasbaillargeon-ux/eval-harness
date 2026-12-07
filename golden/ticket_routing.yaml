@@ -1,0 +1,14 @@
+name: ticket_routing
+task: classification
+description: >
+  Route inbound support tickets for a B2B SaaS product to one queue. Labels follow the
+  routing policy: billing (charges, invoices, refunds, payment methods), technical (errors,
+  bugs, integrations, API, performance), account (login, password, 2FA, seats, user admin,
+  deletion), sales (buying more, upgrades not yet purchased, quotes, demos), other
+  (feedback, partnerships, spam, anything else). When a ticket mixes topics, route by
+  what the customer is asking us to do.
+cases_file: ticket_routing.jsonl
+scorers:
+  - type: classification
+    labels: [billing, technical, account, sales, other]
+  - type: exact_match

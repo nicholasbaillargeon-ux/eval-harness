@@ -1,0 +1,15 @@
+.env
+.venv/
+.cache/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# generated: rebuild with scripts/backtest.py and scripts/build_site.py
+site/dist/
+backtest/runs/
+backtest/log.txt
+# ad-hoc output of `evalh run/ab` in the working tree
+/runs/
+/reports/

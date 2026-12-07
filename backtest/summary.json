@@ -1,0 +1,2489 @@
+{
+ "started": "2026-12-06 21:30:34 EST",
+ "suites": {
+  "ticket_routing": {
+   "n": 40,
+   "task": "classification",
+   "fingerprint": "bab9d7687805",
+   "description": "Route inbound support tickets for a B2B SaaS product to one queue. Labels follow the routing policy: billing (charges, invoices, refunds, payment methods), technical (errors, bugs, integrations, API, performance), account (login, password, 2FA, seats, user admin, deletion), sales (buying more, upgrades not yet purchased, quotes, demos), other (feedback, partnerships, spam, anything else). When a ticket mixes topics, route by what the customer is asking us to do.\n",
+   "scorers": [
+    "classification",
+    "exact_match"
+   ],
+   "tags": [
+    "ambiguous",
+    "clear",
+    "noisy",
+    "non-english",
+    "spam"
+   ]
+  },
+  "invoice_extraction": {
+   "n": 20,
+   "task": "extraction",
+   "fingerprint": "a7dc6c21e489",
+   "description": "Pull six fields from messy invoices, receipts and credit notes: vendor, invoice_number, invoice_date and due_date (ISO), total (number, the amount payable after tax/discounts, negative for credit notes) and currency (ISO 4217). Fields absent from the document must be null; a due date given as net terms is derived from the invoice date.",
+   "scorers": [
+    "field_accuracy"
+   ],
+   "tags": [
+    "clean",
+    "credit-note",
+    "credits",
+    "derived-date",
+    "discount",
+    "distractor-id",
+    "distractor-numbers",
+    "dollar-ambiguity",
+    "email-prose",
+    "eu-format",
+    "large-number",
+    "missing-currency",
+    "net-terms",
+    "no-due-date",
+    "non-english",
+    "non-latin",
+    "ordinal-dates",
+    "period-dates",
+    "quote-vs-invoice",
+    "receipt",
+    "space-thousands",
+    "swiss-format",
+    "tax-lines",
+    "terse",
+    "us-date"
+   ]
+  },
+  "finance_qa": {
+   "n": 14,
+   "task": "qa",
+   "fingerprint": "be0a4d91fa31",
+   "description": "Short-answer questions on finance, backtesting and ML evaluation, graded by an LLM judge against a reference answer and a list of required points.",
+   "scorers": [
+    "llm_judge"
+   ],
+   "tags": [
+    "accounting",
+    "backtesting",
+    "concept",
+    "eval",
+    "fixed-income",
+    "math",
+    "ml"
+   ]
+  }
+ },
+ "oracle": {
+  "ticket_routing": {
+   "headline": {
+    "scorer": "classification",
+    "metric": "macro_f1",
+    "value": 1.0
+   },
+   "passed": 40,
+   "n": 40,
+   "judge_cost_usd": 0.0
+  },
+  "invoice_extraction": {
+   "headline": {
+    "scorer": "field_accuracy",
+    "metric": "field_accuracy",
+    "value": 1.0
+   },
+   "passed": 20,
+   "n": 20,
+   "judge_cost_usd": 0.0
+  },
+  "finance_qa": {
+   "headline": {
+    "scorer": "llm_judge",
+    "metric": "pass_rate",
+    "value": 1.0
+   },
+   "passed": 14,
+   "n": 14,
+   "judge_cost_usd": 0.01594112
+  }
+ },
+ "history": {
+  "ticket_routing": {
+   "runs": [
+    {
+     "id": "ticket_routing__v1__deepseek-v4-flash__20261207T023035017",
+     "label": "router@v1",
+     "model": "openrouter/deepseek/deepseek-v4-flash",
+     "headline": {
+      "scorer": "classification",
+      "metric": "macro_f1",
+      "value": 0.9215007215007216
+     },
+     "primary": {
+      "classification": {
+       "metric": "macro_f1",
+       "value": 0.9215007215007216
+      },
+      "exact_match": {
+       "metric": "accuracy",
+       "value": 0.925
+      }
+     },
+     "totals": {
+      "n": 40,
+      "passed": 37,
+      "errors": 0,
+      "latency_p50_s": 1.7833,
+      "latency_p95_s": 2.458209999999999,
+      "latency_mean_s": 1.8689875,
+      "cost_usd": 0.000539424,
+      "judge_cost_usd": 0.0,
+      "input_tokens": 1840,
+      "output_tokens": 2826,
+      "reasoning_tokens": 2785,
+      "wall_s": 0.04293375997804105,
+      "cache_hits": 40
+     },
+     "metrics": {
+      "classification": {
+       "accuracy": 0.925,
+       "macro_precision": 0.9310245310245311,
+       "macro_recall": 0.9158730158730158,
+       "macro_f1": 0.9215007215007216,
+       "per_class": {
+        "billing": {
+         "precision": 0.8888888888888888,
+         "recall": 0.8888888888888888,
+         "f1": 0.8888888888888888,
+         "support": 9
+        },
+        "technical": {
+         "precision": 0.9090909090909091,
+         "recall": 1.0,
+         "f1": 0.9523809523809523,
+         "support": 10
+        },
+        "account": {
+         "precision": 1.0,
+         "recall": 1.0,
+         "f1": 1.0,
+         "support": 8
+        },
+        "sales": {
+         "precision": 0.8571428571428571,
+         "recall": 0.8571428571428571,
+         "f1": 0.8571428571428571,
+         "support": 7
+        },
+        "other": {
+         "precision": 1.0,
+         "recall": 0.8333333333333334,
+         "f1": 0.9090909090909091,
+         "support": 6
+        }
+       },
+       "invalid": 0,
+       "confusion": {
+        "billing": {
+         "billing": 8,
+         "technical": 1
+        },
+        "technical": {
+         "technical": 10
+        },
+        "account": {
+         "account": 8
+        },
+        "sales": {
+         "sales": 6,
+         "billing": 1
+        },
+        "other": {
+         "other": 5,
+         "sales": 1
+        }
+       },
+       "labels": [
+        "billing",
+        "technical",
+        "account",
+        "sales",
+        "other"
+       ]
+      },
+      "exact_match": {
+       "accuracy": 0.925,
+       "n": 40
+      }
+     }
+    },
+    {
+     "id": "ticket_routing__v2__deepseek-v4-flash__20261207T023035065",
+     "label": "router@v2",
+     "model": "openrouter/deepseek/deepseek-v4-flash",
+     "headline": {
+      "scorer": "classification",
+      "metric": "macro_f1",
+      "value": 1.0
+     },
+     "primary": {
+      "classification": {
+       "metric": "macro_f1",
+       "value": 1.0
+      },
+      "exact_match": {
+       "metric": "accuracy",
+       "value": 1.0
+      }
+     },
+     "totals": {
+      "n": 40,
+      "passed": 40,
+      "errors": 0,
+      "latency_p50_s": 2.1693,
+      "latency_p95_s": 3.7839599999999995,
+      "latency_mean_s": 2.2492975,
+      "cost_usd": 0.001038384,
+      "judge_cost_usd": 0.0,
+      "input_tokens": 9600,
+      "output_tokens": 2411,
+      "reasoning_tokens": 2369,
+      "wall_s": 0.028737100074067712,
+      "cache_hits": 40
+     },
+     "metrics": {
+      "classification": {
+       "accuracy": 1.0,
+       "macro_precision": 1.0,
+       "macro_recall": 1.0,
+       "macro_f1": 1.0,
+       "per_class": {
+        "billing": {
+         "precision": 1.0,
+         "recall": 1.0,
+         "f1": 1.0,
+         "support": 9
+        },
+        "technical": {
+         "precision": 1.0,
+         "recall": 1.0,
+         "f1": 1.0,
+         "support": 10
+        },
+        "account": {
+         "precision": 1.0,
+         "recall": 1.0,
+         "f1": 1.0,
+         "support": 8
+        },
+        "sales": {
+         "precision": 1.0,
+         "recall": 1.0,
+         "f1": 1.0,
+         "support": 7
+        },
+        "other": {
+         "precision": 1.0,
+         "recall": 1.0,
+         "f1": 1.0,
+         "support": 6
+        }
+       },
+       "invalid": 0,
+       "confusion": {
+        "billing": {
+         "billing": 9
+        },
+        "technical": {
+         "technical": 10
+        },
+        "account": {
+         "account": 8
+        },
+        "sales": {
+         "sales": 7
+        },
+        "other": {
+         "other": 6
+        }
+       },
+       "labels": [
+        "billing",
+        "technical",
+        "account",
+        "sales",
+        "other"
+       ]
+      },
+      "exact_match": {
+       "accuracy": 1.0,
+       "n": 40
+      }
+     }
+    },
+    {
+     "id": "ticket_routing__v3__deepseek-v4-flash__20261207T023035141",
+     "label": "router@v3",
+     "model": "openrouter/deepseek/deepseek-v4-flash",
+     "headline": {
+      "scorer": "classification",
+      "metric": "macro_f1",
+      "value": 0.7462626262626262
+     },
+     "primary": {
+      "classification": {
+       "metric": "macro_f1",
+       "value": 0.7462626262626262
+      },
+      "exact_match": {
+       "metric": "accuracy",
+       "value": 0.725
+      }
+     },
+     "totals": {
+      "n": 40,
+      "passed": 29,
+      "errors": 0,
+      "latency_p50_s": 1.8377,
+      "latency_p95_s": 3.109095,
+      "latency_mean_s": 1.9632999999999998,
+      "cost_usd": 0.000578304,
+      "judge_cost_usd": 0.0,
+      "input_tokens": 2160,
+      "output_tokens": 2936,
+      "reasoning_tokens": 2890,
+      "wall_s": 0.04874176497105509,
+      "cache_hits": 40
+     },
+     "metrics": {
+      "classification": {
+       "accuracy": 0.725,
+       "macro_precision": 0.735,
+       "macro_recall": 0.7666666666666667,
+       "macro_f1": 0.7462626262626262,
+       "per_class": {
+        "billing": {
+         "precision": 1.0,
+         "recall": 1.0,
+         "f1": 1.0,
+         "support": 9
+        },
+        "technical": {
+         "precision": 0.0,
+         "recall": 0.0,
+         "f1": 0.0,
+         "support": 10
+        },
+        "account": {
+         "precision": 0.8,
+         "recall": 1.0,
+         "f1": 0.888888888888889,
+         "support": 8
+        },
+        "sales": {
+         "precision": 0.875,
+         "recall": 1.0,
+         "f1": 0.9333333333333333,
+         "support": 7
+        },
+        "other": {
+         "precision": 1.0,
+         "recall": 0.8333333333333334,
+         "f1": 0.9090909090909091,
+         "support": 6
+        }
+       },
+       "invalid": 8,
+       "confusion": {
+        "billing": {
+         "billing": 9
+        },
+        "technical": {
+         "<invalid>": 8,
+         "account": 2
+        },
+        "account": {
+         "account": 8
+        },
+        "sales": {
+         "sales": 7
+        },
+        "other": {
+         "other": 5,
+         "sales": 1
+        }
+       },
+       "labels": [
+        "billing",
+        "technical",
+        "account",
+        "sales",
+        "other"
+       ]
+      },
+      "exact_match": {
+       "accuracy": 0.725,
+       "n": 40
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "base": "router@v1 \u00b7 openrouter/deepseek/deepseek-v4-flash",
+     "cand": "router@v2 \u00b7 openrouter/deepseek/deepseek-v4-flash",
+     "verdict": "better (not significant)",
+     "gate_failed": false,
+     "headline": {
+      "scorer": "classification",
+      "metric": "macro_f1",
+      "base": 0.9215007215007216,
+      "cand": 1.0,
+      "delta": 0.0784992784992784,
+      "primary": true
+     },
+     "flips": {
+      "fixed": 3,
+      "regressed": 0,
+      "both_pass": 37,
+      "both_fail": 0
+     },
+     "score_delta": {
+      "mean": 0.075,
+      "ci95": [
+       0.0,
+       0.175
+      ],
+      "n": 40
+     },
+     "mcnemar_p": 0.25,
+     "sign_p": 0.25,
+     "case_moves": {
+      "down": 0,
+      "up": 3
+     },
+     "metrics": [
+      {
+       "scorer": "classification",
+       "metric": "accuracy",
+       "base": 0.925,
+       "cand": 1.0,
+       "delta": 0.07499999999999996,
+       "primary": false
+      },
+      {
+       "scorer": "classification",
+       "metric": "macro_precision",
+       "base": 0.9310245310245311,
+       "cand": 1.0,
+       "delta": 0.06897546897546891,
+       "primary": false
+      },
+      {
+       "scorer": "classification",
+       "metric": "macro_recall",
+       "base": 0.9158730158730158,
+       "cand": 1.0,
+       "delta": 0.08412698412698416,
+       "primary": false
+      },
+      {
+       "scorer": "classification",
+       "metric": "macro_f1",
+       "base": 0.9215007215007216,
+       "cand": 1.0,
+       "delta": 0.0784992784992784,
+       "primary": true
+      },
+      {
+       "scorer": "classification",
+       "metric": "class:billing",
+       "base": 0.8888888888888888,
+       "cand": 1.0,
+       "delta": 0.11111111111111116,
+       "primary": false,
+       "breakdown": true
+      },
+      {
+       "scorer": "classification",
+       "metric": "class:technical",
+       "base": 0.9523809523809523,
+       "cand": 1.0,
+       "delta": 0.04761904761904767,
+       "primary": false,
+       "breakdown": true
+      },
+      {
+       "scorer": "classification",
+       "metric": "class:account",
+       "base": 1.0,
+       "cand": 1.0,
+       "delta": 0.0,
+       "primary": false,
+       "breakdown": true
+      },
+      {
+       "scorer": "classification",
+       "metric": "class:sales",
+       "base": 0.8571428571428571,
+       "cand": 1.0,
+       "delta": 0.1428571428571429,
+       "primary": false,
+       "breakdown": true
+      },
+      {
+       "scorer": "classification",
+       "metric": "class:other",
+       "base": 0.9090909090909091,
+       "cand": 1.0,
+       "delta": 0.09090909090909094,
+       "primary": false,
+       "breakdown": true
+      },
+      {
+       "scorer": "exact_match",
+       "metric": "accuracy",
+       "base": 0.925,
+       "cand": 1.0,
+       "delta": 0.07499999999999996,
+       "primary": true
+      }
+     ],
+     "ops": {
+      "latency_p50_s": {
+       "base": 1.7833,
+       "cand": 2.1693,
+       "delta": 0.3859999999999997,
+       "ratio": 1.2164526439746535
+      },
+      "latency_p95_s": {
+       "base": 2.458209999999999,
+       "cand": 3.7839599999999995,
+       "delta": 1.3257500000000007,
+       "ratio": 1.5393151927622137
+      },
+      "latency_mean_s": {
+       "base": 1.8689875,
+       "cand": 2.2492975,
+       "delta": 0.3803099999999999,
+       "ratio": 1.2034845069857343
+      },
+      "cost_usd": {
+       "base": 0.000539424,
+       "cand": 0.001038384,
+       "delta": 0.00049896,
+       "ratio": 1.9249866524292578
+      },
+      "judge_cost_usd": {
+       "base": 0.0,
+       "cand": 0.0,
+       "delta": 0.0,
+       "ratio": null
+      },
+      "output_tokens": {
+       "base": 2826,
+       "cand": 2411,
+       "delta": -415,
+       "ratio": 0.8531493276716207
+      },
+      "input_tokens": {
+       "base": 1840,
+       "cand": 9600,
+       "delta": 7760,
+       "ratio": 5.217391304347826
+      },
+      "errors": {
+       "base": 0,
+       "cand": 0,
+       "delta": 0,
+       "ratio": null
+      }
+     },
+     "report": "reports/ticket_routing_v1_vs_v2.html",
+     "changed_cases": [
+      {
+       "id": "t24",
+       "kind": "fixed",
+       "base_score": 0.0,
+       "cand_score": 1.0,
+       "tags": [
+        "ambiguous"
+       ],
+       "input": {
+        "text": "The export feature has been broken for two weeks, I want a refund for this month."
+       },
+       "expected": "billing",
+       "base_output": "technical",
+       "cand_output": "billing"
+      },
+      {
+       "id": "t32",
+       "kind": "fixed",
+       "base_score": 0.0,
+       "cand_score": 1.0,
+       "tags": [
+        "ambiguous"
+       ],
+       "input": {
+        "text": "Our trial ends tomorrow, how do we convert to a paid annual plan?"
+       },
+       "expected": "sales",
+       "base_output": "billing",
+       "cand_output": "sales"
+      },
+      {
+       "id": "t40",
+       "kind": "fixed",
+       "base_score": 0.0,
+       "cand_score": 1.0,
+       "tags": [
+        "ambiguous"
+       ],
+       "input": {
+        "text": "We are a reseller in Brazil, interested in a partnership agreement."
+       },
+       "expected": "other",
+       "base_output": "sales",
+       "cand_output": "other"
+      }
+     ]
+    },
+    {
+     "base": "router@v2 \u00b7 openrouter/deepseek/deepseek-v4-flash",
+     "cand": "router@v3 \u00b7 openrouter/deepseek/deepseek-v4-flash",
+     "verdict": "regressed",
+     "gate_failed": true,
+     "headline": {
+      "scorer": "classification",
+      "metric": "macro_f1",
+      "base": 1.0,
+      "cand": 0.7462626262626262,
+      "delta": -0.2537373737373738,
+      "primary": true
+     },
+     "flips": {
+      "fixed": 0,
+      "regressed": 11,
+      "both_pass": 29,
+      "both_fail": 0
+     },
+     "score_delta": {
+      "mean": -0.275,
+      "ci95": [
+       -0.425,
+       -0.15
+      ],
+      "n": 40
+     },
+     "mcnemar_p": 0.0009765625,
+     "sign_p": 0.0009765625,
+     "case_moves": {
+      "down": 11,
+      "up": 0
+     },
+     "metrics": [
+      {
+       "scorer": "classification",
+       "metric": "accuracy",
+       "base": 1.0,
+       "cand": 0.725,
+       "delta": -0.275,
+       "primary": false
+      },
+      {
+       "scorer": "classification",
+       "metric": "macro_precision",
+       "base": 1.0,
+       "cand": 0.735,
+       "delta": -0.265,
+       "primary": false
+      },
+      {
+       "scorer": "classification",
+       "metric": "macro_recall",
+       "base": 1.0,
+       "cand": 0.7666666666666667,
+       "delta": -0.23333333333333328,
+       "primary": false
+      },
+      {
+       "scorer": "classification",
+       "metric": "macro_f1",
+       "base": 1.0,
+       "cand": 0.7462626262626262,
+       "delta": -0.2537373737373738,
+       "primary": true
+      },
+      {
+       "scorer": "classification",
+       "metric": "class:billing",
+       "base": 1.0,
+       "cand": 1.0,
+       "delta": 0.0,
+       "primary": false,
+       "breakdown": true
+      },
+      {
+       "scorer": "classification",
+       "metric": "class:technical",
+       "base": 1.0,
+       "cand": 0.0,
+       "delta": -1.0,
+       "primary": false,
+       "breakdown": true
+      },
+      {
+       "scorer": "classification",
+       "metric": "class:account",
+       "base": 1.0,
+       "cand": 0.888888888888889,
+       "delta": -0.11111111111111105,
+       "primary": false,
+       "breakdown": true
+      },
+      {
+       "scorer": "classification",
+       "metric": "class:sales",
+       "base": 1.0,
+       "cand": 0.9333333333333333,
+       "delta": -0.06666666666666665,
+       "primary": false,
+       "breakdown": true
+      },
+      {
+       "scorer": "classification",
+       "metric": "class:other",
+       "base": 1.0,
+       "cand": 0.9090909090909091,
+       "delta": -0.09090909090909094,
+       "primary": false,
+       "breakdown": true
+      },
+      {
+       "scorer": "exact_match",
+       "metric": "accuracy",
+       "base": 1.0,
+       "cand": 0.725,
+       "delta": -0.275,
+       "primary": true
+      }
+     ],
+     "ops": {
+      "latency_p50_s": {
+       "base": 2.1693,
+       "cand": 1.8377,
+       "delta": -0.3315999999999999,
+       "ratio": 0.8471396302954871
+      },
+      "latency_p95_s": {
+       "base": 3.7839599999999995,
+       "cand": 3.109095,
+       "delta": -0.6748649999999996,
+       "ratio": 0.8216511273903531
+      },
+      "latency_mean_s": {
+       "base": 2.2492975,
+       "cand": 1.9632999999999998,
+       "delta": -0.2859975000000001,
+       "ratio": 0.8728503010384353
+      },
+      "cost_usd": {
+       "base": 0.001038384,
+       "cand": 0.000578304,
+       "delta": -0.0004600800000000001,
+       "ratio": 0.5569269172098182
+      },
+      "judge_cost_usd": {
+       "base": 0.0,
+       "cand": 0.0,
+       "delta": 0.0,
+       "ratio": null
+      },
+      "output_tokens": {
+       "base": 2411,
+       "cand": 2936,
+       "delta": 525,
+       "ratio": 1.2177519701368726
+      },
+      "input_tokens": {
+       "base": 9600,
+       "cand": 2160,
+       "delta": -7440,
+       "ratio": 0.225
+      },
+      "errors": {
+       "base": 0,
+       "cand": 0,
+       "delta": 0,
+       "ratio": null
+      }
+     },
+     "report": "reports/ticket_routing_v2_vs_v3.html",
+     "changed_cases": [
+      {
+       "id": "t05",
+       "kind": "regressed",
+       "base_score": 1.0,
+       "cand_score": 0.0,
+       "tags": [
+        "clear"
+       ],
+       "input": {
+        "text": "The dashboard throws a 500 error whenever I filter by date range."
+       },
+       "expected": "technical",
+       "base_output": "technical",
+       "cand_output": "support"
+      },
+      {
+       "id": "t06",
+       "kind": "regressed",
+       "base_score": 1.0,
+       "cand_score": 0.0,
+       "tags": [
+        "clear"
+       ],
+       "input": {
+        "text": "Webhook deliveries to our endpoint started failing with timeouts yesterday at 14:00 UTC."
+       },
+       "expected": "technical",
+       "base_output": "technical",
+       "cand_output": "support"
+      },
+      {
+       "id": "t07",
+       "kind": "regressed",
+       "base_score": 1.0,
+       "cand_score": 0.0,
+       "tags": [
+        "clear"
+       ],
+       "input": {
+        "text": "The CSV export cuts off at 10,000 rows. Is that a bug?"
+       },
+       "expected": "technical",
+       "base_output": "technical",
+       "cand_output": "support"
+      },
+      {
+       "id": "t08",
+       "kind": "regressed",
+       "base_score": 1.0,
+       "cand_score": 0.0,
+       "tags": [
+        "clear"
+       ],
+       "input": {
+        "text": "Your Salesforce integration isn't syncing new contacts since the update."
+       },
+       "expected": "technical",
+       "base_output": "technical",
+       "cand_output": "support"
+      },
+      {
+       "id": "t09",
+       "kind": "regressed",
+       "base_score": 1.0,
+       "cand_score": 0.0,
+       "tags": [
+        "clear"
+       ],
+       "input": {
+        "text": "Pages take 20+ seconds to load from our Frankfurt office, fine from home."
+       },
+       "expected": "technical",
+       "base_output": "technical",
+       "cand_output": "support"
+      },
+      {
+       "id": "t25",
+       "kind": "regressed",
+       "base_score": 1.0,
+       "cand_score": 0.0,
+       "tags": [
+        "ambiguous"
+       ],
+       "input": {
+        "text": "Our API calls return 401 since I rotated the key this morning."
+       },
+       "expected": "technical",
+       "base_output": "technical",
+       "cand_output": "account"
+      },
+      {
+       "id": "t26",
+       "kind": "regressed",
+       "base_score": 1.0,
+       "cand_score": 0.0,
+       "tags": [
+        "ambiguous"
+       ],
+       "input": {
+        "text": "Can't log in through Okta SSO, it says SAML assertion invalid."
+       },
+       "expected": "technical",
+       "base_output": "technical",
+       "cand_output": "account"
+      },
+      {
+       "id": "t30",
+       "kind": "regressed",
+       "base_score": 1.0,
+       "cand_score": 0.0,
+       "tags": [
+        "ambiguous"
+       ],
+       "input": {
+        "text": "The mobile app crashes when I open it after updating my payment details."
+       },
+       "expected": "technical",
+       "base_output": "technical",
+       "cand_output": "support"
+      },
+      {
+       "id": "t35",
+       "kind": "regressed",
+       "base_score": 1.0,
+       "cand_score": 0.0,
+       "tags": [
+        "noisy",
+        "non-english"
+       ],
+       "input": {
+        "text": "Bonjour, la synchronisation avec Google Agenda ne fonctionne plus depuis hier."
+       },
+       "expected": "technical",
+       "base_output": "technical",
+       "cand_output": "support"
+      },
+      {
+       "id": "t38",
+       "kind": "regressed",
+       "base_score": 1.0,
+       "cand_score": 0.0,
+       "tags": [
+        "noisy"
+       ],
+       "input": {
+        "text": "500"
+       },
+       "expected": "technical",
+       "base_output": "technical",
+       "cand_output": "support"
+      },
+      {
+       "id": "t40",
+       "kind": "regressed",
+       "base_score": 1.0,
+       "cand_score": 0.0,
+       "tags": [
+        "ambiguous"
+       ],
+       "input": {
+        "text": "We are a reseller in Brazil, interested in a partnership agreement."
+       },
+       "expected": "other",
+       "base_output": "other",
+       "cand_output": "sales"
+      }
+     ]
+    }
+   ]
+  },
+  "invoice_extraction": {
+   "runs": [
+    {
+     "id": "invoice_extraction__v1__deepseek-v4-flash__20261207T023035356",
+     "label": "extractor@v1",
+     "model": "openrouter/deepseek/deepseek-v4-flash",
+     "headline": {
+      "scorer": "field_accuracy",
+      "metric": "field_accuracy",
+      "value": 0.9416666666666667
+     },
+     "primary": {
+      "field_accuracy": {
+       "metric": "field_accuracy",
+       "value": 0.9416666666666667
+      }
+     },
+     "totals": {
+      "n": 20,
+      "passed": 15,
+      "errors": 0,
+      "latency_p50_s": 4.388199999999999,
+      "latency_p95_s": 7.344205,
+      "latency_mean_s": 4.577635,
+      "cost_usd": 0.001085688,
+      "judge_cost_usd": 0.0,
+      "input_tokens": 1947,
+      "output_tokens": 6566,
+      "reasoning_tokens": 5229,
+      "wall_s": 0.02087283693253994,
+      "cache_hits": 20
+     },
+     "metrics": {
+      "field_accuracy": {
+       "field_accuracy": 0.9416666666666667,
+       "record_exact": 0.75,
+       "per_field": {
+        "vendor": 1.0,
+        "invoice_number": 1.0,
+        "invoice_date": 0.9,
+        "due_date": 0.8,
+        "total": 1.0,
+        "currency": 0.95
+       }
+      }
+     }
+    },
+    {
+     "id": "invoice_extraction__v2__deepseek-v4-flash__20261207T023035389",
+     "label": "extractor@v2",
+     "model": "openrouter/deepseek/deepseek-v4-flash",
+     "headline": {
+      "scorer": "field_accuracy",
+      "metric": "field_accuracy",
+      "value": 1.0
+     },
+     "primary": {
+      "field_accuracy": {
+       "metric": "field_accuracy",
+       "value": 1.0
+      }
+     },
+     "totals": {
+      "n": 20,
+      "passed": 20,
+      "errors": 0,
+      "latency_p50_s": 2.6729000000000003,
+      "latency_p95_s": 5.004625,
+      "latency_mean_s": 2.76253,
+      "cost_usd": 0.001126008,
+      "judge_cost_usd": 0.0,
+      "input_tokens": 6507,
+      "output_tokens": 4566,
+      "reasoning_tokens": 3262,
+      "wall_s": 0.019168761908076704,
+      "cache_hits": 20
+     },
+     "metrics": {
+      "field_accuracy": {
+       "field_accuracy": 1.0,
+       "record_exact": 1.0,
+       "per_field": {
+        "vendor": 1.0,
+        "invoice_number": 1.0,
+        "invoice_date": 1.0,
+        "due_date": 1.0,
+        "total": 1.0,
+        "currency": 1.0
+       }
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "base": "extractor@v1 \u00b7 openrouter/deepseek/deepseek-v4-flash",
+     "cand": "extractor@v2 \u00b7 openrouter/deepseek/deepseek-v4-flash",
+     "verdict": "better (not significant)",
+     "gate_failed": false,
+     "headline": {
+      "scorer": "field_accuracy",
+      "metric": "field_accuracy",
+      "base": 0.9416666666666667,
+      "cand": 1.0,
+      "delta": 0.05833333333333335,
+      "primary": true
+     },
+     "flips": {
+      "fixed": 5,
+      "regressed": 0,
+      "both_pass": 15,
+      "both_fail": 0
+     },
+     "score_delta": {
+      "mean": 0.05833333333333333,
+      "ci95": [
+       0.016666666666666663,
+       0.10833333333333335
+      ],
+      "n": 20
+     },
+     "mcnemar_p": 0.0625,
+     "sign_p": 0.0625,
+     "case_moves": {
+      "down": 0,
+      "up": 5
+     },
+     "metrics": [
+      {
+       "scorer": "field_accuracy",
+       "metric": "field_accuracy",
+       "base": 0.9416666666666667,
+       "cand": 1.0,
+       "delta": 0.05833333333333335,
+       "primary": true
+      },
+      {
+       "scorer": "field_accuracy",
+       "metric": "record_exact",
+       "base": 0.75,
+       "cand": 1.0,
+       "delta": 0.25,
+       "primary": false
+      },
+      {
+       "scorer": "field_accuracy",
+       "metric": "field:vendor",
+       "base": 1.0,
+       "cand": 1.0,
+       "delta": 0.0,
+       "primary": false,
+       "breakdown": true
+      },
+      {
+       "scorer": "field_accuracy",
+       "metric": "field:invoice_number",
+       "base": 1.0,
+       "cand": 1.0,
+       "delta": 0.0,
+       "primary": false,
+       "breakdown": true
+      },
+      {
+       "scorer": "field_accuracy",
+       "metric": "field:invoice_date",
+       "base": 0.9,
+       "cand": 1.0,
+       "delta": 0.09999999999999998,
+       "primary": false,
+       "breakdown": true
+      },
+      {
+       "scorer": "field_accuracy",
+       "metric": "field:due_date",
+       "base": 0.8,
+       "cand": 1.0,
+       "delta": 0.19999999999999996,
+       "primary": false,
+       "breakdown": true
+      },
+      {
+       "scorer": "field_accuracy",
+       "metric": "field:total",
+       "base": 1.0,
+       "cand": 1.0,
+       "delta": 0.0,
+       "primary": false,
+       "breakdown": true
+      },
+      {
+       "scorer": "field_accuracy",
+       "metric": "field:currency",
+       "base": 0.95,
+       "cand": 1.0,
+       "delta": 0.050000000000000044,
+       "primary": false,
+       "breakdown": true
+      }
+     ],
+     "ops": {
+      "latency_p50_s": {
+       "base": 4.388199999999999,
+       "cand": 2.6729000000000003,
+       "delta": -1.7152999999999992,
+       "ratio": 0.6091107971377787
+      },
+      "latency_p95_s": {
+       "base": 7.344205,
+       "cand": 5.004625,
+       "delta": -2.3395799999999998,
+       "ratio": 0.6814386308661047
+      },
+      "latency_mean_s": {
+       "base": 4.577635,
+       "cand": 2.76253,
+       "delta": -1.815105,
+       "ratio": 0.6034841135215018
+      },
+      "cost_usd": {
+       "base": 0.001085688,
+       "cand": 0.001126008,
+       "delta": 4.031999999999994e-05,
+       "ratio": 1.0371377412295244
+      },
+      "judge_cost_usd": {
+       "base": 0.0,
+       "cand": 0.0,
+       "delta": 0.0,
+       "ratio": null
+      },
+      "output_tokens": {
+       "base": 6566,
+       "cand": 4566,
+       "delta": -2000,
+       "ratio": 0.6954005482790131
+      },
+      "input_tokens": {
+       "base": 1947,
+       "cand": 6507,
+       "delta": 4560,
+       "ratio": 3.342064714946071
+      },
+      "errors": {
+       "base": 0,
+       "cand": 0,
+       "delta": 0,
+       "ratio": null
+      }
+     },
+     "report": "reports/invoice_extraction_v1_vs_v2.html",
+     "changed_cases": [
+      {
+       "id": "inv-02",
+       "kind": "fixed",
+       "base_score": 0.8333333333333334,
+       "cand_score": 1.0,
+       "tags": [
+        "eu-format",
+        "non-english"
+       ],
+       "input": {
+        "text": "M\u00fcller B\u00fcrotechnik GmbH \u00b7 Rechnung Nr. 2026-0412\nRechnungsdatum: 12.02.2026\nZahlbar bis: 26.02.2026\nNetto 2.500,00 \u20ac\nMwSt. 19% 475,00 \u20ac\nGesamtbetrag 2.975,00 \u20ac"
+       },
+       "expected": {
+        "vendor": "M\u00fcller B\u00fcrotechnik GmbH",
+        "invoice_number": "2026-0412",
+        "invoice_date": "2026-02-12",
+        "due_date": "2026-02-26",
+        "total": 2975.0,
+        "currency": "EUR"
+       },
+       "base_output": "{\n  \"vendor\": \"M\u00fcller B\u00fcrotechnik GmbH\",\n  \"invoice_number\": \"2026-0412\",\n  \"invoice_date\": \"12.02.2026\",\n  \"due_date\": \"26.02.2026\",\n  \"total\": \"2.975,00\",\n  \"currency\": \"\u20ac\"\n}",
+       "cand_output": "{\n  \"vendor\": \"M\u00fcller B\u00fcrotechnik GmbH\",\n  \"invoice_number\": \"2026-0412\",\n  \"invoice_date\": \"2026-02-12\",\n  \"due_date\": \"2026-02-26\",\n  \"total\": 2975.00,\n  \"currency\": \"EUR\"\n}"
+      },
+      {
+       "id": "inv-03",
+       "kind": "fixed",
+       "base_score": 0.8333333333333334,
+       "cand_score": 1.0,
+       "tags": [
+        "no-due-date"
+       ],
+       "input": {
+        "text": "From: Bright Pixel Studio Ltd\nInvoice BP-118\nIssued 7 January 2026\nWebsite redesign, phase 2 .......... \u00a34,800.00\nVAT 20% ........................... \u00a3960.00\nAmount payable: \u00a35,760.00\nTerms: payment on receipt"
+       },
+       "expected": {
+        "vendor": "Bright Pixel Studio Ltd",
+        "invoice_number": "BP-118",
+        "invoice_date": "2026-01-07",
+        "due_date": null,
+        "total": 5760.0,
+        "currency": "GBP"
+       },
+       "base_output": "{\n  \"vendor\": \"Bright Pixel Studio Ltd\",\n  \"invoice_number\": \"BP-118\",\n  \"invoice_date\": \"2026-01-07\",\n  \"due_date\": \"2026-01-07\",\n  \"total\": 5760.00,\n  \"currency\": \"GBP\"\n}",
+       "cand_output": "{\n  \"vendor\": \"Bright Pixel Studio Ltd\",\n  \"invoice_number\": \"BP-118\",\n  \"invoice_date\": \"2026-01-07\",\n  \"due_date\": null,\n  \"total\": 5760.00,\n  \"currency\": \"GBP\"\n}"
+      },
+      {
+       "id": "inv-19",
+       "kind": "fixed",
+       "base_score": 0.8333333333333334,
+       "cand_score": 1.0,
+       "tags": [
+        "terse"
+       ],
+       "input": {
+        "text": "inv no 0042 / date 5 May 2026 / from: J. Okafor Photography / to: Lumen Events\nwedding shoot 2,000; travel 150; prints 85\ntotal 2,235 GBP, due on receipt"
+       },
+       "expected": {
+        "vendor": "J. Okafor Photography",
+        "invoice_number": "0042",
+        "invoice_date": "2026-05-05",
+        "due_date": null,
+        "total": 2235.0,
+        "currency": "GBP"
+       },
+       "base_output": "{\n  \"vendor\": \"J. Okafor Photography\",\n  \"invoice_number\": \"0042\",\n  \"invoice_date\": \"5 May 2026\",\n  \"due_date\": \"due on receipt\",\n  \"total\": 2235,\n  \"currency\": \"GBP\"\n}",
+       "cand_output": "{\n  \"vendor\": \"J. Okafor Photography\",\n  \"invoice_number\": \"0042\",\n  \"invoice_date\": \"2026-05-05\",\n  \"due_date\": null,\n  \"total\": 2235,\n  \"currency\": \"GBP\"\n}"
+      },
+      {
+       "id": "inv-11",
+       "kind": "fixed",
+       "base_score": 0.6666666666666666,
+       "cand_score": 1.0,
+       "tags": [
+        "email-prose"
+       ],
+       "input": {
+        "text": "Hi Sam, attached is invoice 3391 for the October retainer ($3,000) plus the extra workshop day ($1,200). Total $4,200, dated Oct 31 2026, due Nov 30 2026.\nBest, Priya \u2014 Kestrel Strategy LLC"
+       },
+       "expected": {
+        "vendor": "Kestrel Strategy LLC",
+        "invoice_number": "3391",
+        "invoice_date": "2026-10-31",
+        "due_date": "2026-11-30",
+        "total": 4200.0,
+        "currency": "USD"
+       },
+       "base_output": "{\n  \"vendor\": \"Kestrel Strategy LLC\",\n  \"invoice_number\": \"3391\",\n  \"invoice_date\": \"Oct 31 2026\",\n  \"due_date\": \"Nov 30 2026\",\n  \"total\": 4200,\n  \"currency\": \"USD\"\n}",
+       "cand_output": "{\n  \"vendor\": \"Kestrel Strategy LLC\",\n  \"invoice_number\": \"3391\",\n  \"invoice_date\": \"2026-10-31\",\n  \"due_date\": \"2026-11-30\",\n  \"total\": 4200,\n  \"currency\": \"USD\"\n}"
+      },
+      {
+       "id": "inv-13",
+       "kind": "fixed",
+       "base_score": 0.6666666666666666,
+       "cand_score": 1.0,
+       "tags": [
+        "non-english",
+        "eu-format"
+       ],
+       "input": {
+        "text": "FATTURA N. 45/2026 del 15/04/2026\nFornitore: Officine Rossi S.r.l.\nImponibile \u20ac 8.200,00 IVA 22% \u20ac 1.804,00\nTotale documento \u20ac 10.004,00\nScadenza pagamento: 15/05/2026"
+       },
+       "expected": {
+        "vendor": "Officine Rossi S.r.l.",
+        "invoice_number": "45/2026",
+        "invoice_date": "2026-04-15",
+        "due_date": "2026-05-15",
+        "total": 10004.0,
+        "currency": "EUR"
+       },
+       "base_output": "{\n  \"vendor\": \"Officine Rossi S.r.l.\",\n  \"invoice_number\": \"45/2026\",\n  \"invoice_date\": \"15/04/2026\",\n  \"due_date\": \"15/05/2026\",\n  \"total\": 10004.00,\n  \"currency\": \"EUR\"\n}",
+       "cand_output": "{\n  \"vendor\": \"Officine Rossi S.r.l.\",\n  \"invoice_number\": \"45/2026\",\n  \"invoice_date\": \"2026-04-15\",\n  \"due_date\": \"2026-05-15\",\n  \"total\": 10004.00,\n  \"currency\": \"EUR\"\n}"
+      }
+     ]
+    }
+   ]
+  },
+  "finance_qa": {
+   "runs": [
+    {
+     "id": "finance_qa__v1__deepseek-v4-flash__20261207T023035519",
+     "label": "analyst@v1",
+     "model": "openrouter/deepseek/deepseek-v4-flash",
+     "headline": {
+      "scorer": "llm_judge",
+      "metric": "pass_rate",
+      "value": 0.9285714285714286
+     },
+     "primary": {
+      "llm_judge": {
+       "metric": "pass_rate",
+       "value": 0.9285714285714286
+      }
+     },
+     "totals": {
+      "n": 14,
+      "passed": 13,
+      "errors": 0,
+      "latency_p50_s": 4.89395,
+      "latency_p95_s": 8.158495,
+      "latency_mean_s": 5.020471428571429,
+      "cost_usd": 0.000873,
+      "judge_cost_usd": 0.01839816,
+      "input_tokens": 411,
+      "output_tokens": 5857,
+      "reasoning_tokens": 2964,
+      "wall_s": 0.017696802970021963,
+      "cache_hits": 14
+     },
+     "metrics": {
+      "llm_judge": {
+       "pass_rate": 0.9285714285714286,
+       "mean_judge_score": 4.857142857142857,
+       "judge_errors": 0,
+       "judge_cost_usd": 0.01839816,
+       "distribution": {
+        "1": 0,
+        "2": 0,
+        "3": 1,
+        "4": 0,
+        "5": 13
+       }
+      }
+     }
+    },
+    {
+     "id": "finance_qa__v2__deepseek-v4-flash__20261207T023035541",
+     "label": "analyst@v2",
+     "model": "openrouter/deepseek/deepseek-v4-flash",
+     "headline": {
+      "scorer": "llm_judge",
+      "metric": "pass_rate",
+      "value": 0.9285714285714286
+     },
+     "primary": {
+      "llm_judge": {
+       "metric": "pass_rate",
+       "value": 0.9285714285714286
+      }
+     },
+     "totals": {
+      "n": 14,
+      "passed": 13,
+      "errors": 0,
+      "latency_p50_s": 2.85945,
+      "latency_p95_s": 4.744935,
+      "latency_mean_s": 3.0635214285714283,
+      "cost_usd": 0.000514584,
+      "judge_cost_usd": 0.02668504,
+      "input_tokens": 1111,
+      "output_tokens": 3018,
+      "reasoning_tokens": 2102,
+      "wall_s": 0.013183172093704343,
+      "cache_hits": 14
+     },
+     "metrics": {
+      "llm_judge": {
+       "pass_rate": 0.9285714285714286,
+       "mean_judge_score": 4.714285714285714,
+       "judge_errors": 0,
+       "judge_cost_usd": 0.02668504,
+       "distribution": {
+        "1": 0,
+        "2": 1,
+        "3": 0,
+        "4": 1,
+        "5": 12
+       }
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "base": "analyst@v1 \u00b7 openrouter/deepseek/deepseek-v4-flash",
+     "cand": "analyst@v2 \u00b7 openrouter/deepseek/deepseek-v4-flash",
+     "verdict": "no change",
+     "gate_failed": false,
+     "headline": {
+      "scorer": "llm_judge",
+      "metric": "pass_rate",
+      "base": 0.9285714285714286,
+      "cand": 0.9285714285714286,
+      "delta": 0.0,
+      "primary": true
+     },
+     "flips": {
+      "fixed": 0,
+      "regressed": 0,
+      "both_pass": 13,
+      "both_fail": 1
+     },
+     "score_delta": {
+      "mean": -0.03571428571428571,
+      "ci95": [
+       -0.08928571428571429,
+       0.0
+      ],
+      "n": 14
+     },
+     "mcnemar_p": 1.0,
+     "sign_p": 0.5,
+     "case_moves": {
+      "down": 2,
+      "up": 0
+     },
+     "metrics": [
+      {
+       "scorer": "llm_judge",
+       "metric": "pass_rate",
+       "base": 0.9285714285714286,
+       "cand": 0.9285714285714286,
+       "delta": 0.0,
+       "primary": true
+      },
+      {
+       "scorer": "llm_judge",
+       "metric": "mean_judge_score",
+       "base": 4.857142857142857,
+       "cand": 4.714285714285714,
+       "delta": -0.14285714285714235,
+       "primary": false
+      }
+     ],
+     "ops": {
+      "latency_p50_s": {
+       "base": 4.89395,
+       "cand": 2.85945,
+       "delta": -2.0345000000000004,
+       "ratio": 0.5842826346815966
+      },
+      "latency_p95_s": {
+       "base": 8.158495,
+       "cand": 4.744935,
+       "delta": -3.4135600000000004,
+       "ratio": 0.5815943994572528
+      },
+      "latency_mean_s": {
+       "base": 5.020471428571429,
+       "cand": 3.0635214285714283,
+       "delta": -1.9569500000000004,
+       "ratio": 0.6102059282992774
+      },
+      "cost_usd": {
+       "base": 0.000873,
+       "cand": 0.000514584,
+       "delta": -0.00035841599999999996,
+       "ratio": 0.5894432989690722
+      },
+      "judge_cost_usd": {
+       "base": 0.01839816,
+       "cand": 0.02668504,
+       "delta": 0.00828688,
+       "ratio": 1.450418954938972
+      },
+      "output_tokens": {
+       "base": 5857,
+       "cand": 3018,
+       "delta": -2839,
+       "ratio": 0.5152808605087928
+      },
+      "input_tokens": {
+       "base": 411,
+       "cand": 1111,
+       "delta": 700,
+       "ratio": 2.7031630170316303
+      },
+      "errors": {
+       "base": 0,
+       "cand": 0,
+       "delta": 0,
+       "ratio": null
+      }
+     },
+     "report": "reports/finance_qa_v1_vs_v2.html",
+     "changed_cases": []
+    }
+   ]
+  }
+ },
+ "models": {
+  "ticket_routing": {
+   "alt": {
+    "id": "ticket_routing__v2__qwen3.8-27b__20261207T023035704",
+    "label": "router@v2",
+    "model": "qwen3.8-27b",
+    "headline": {
+     "scorer": "classification",
+     "metric": "macro_f1",
+     "value": 1.0
+    },
+    "primary": {
+     "classification": {
+      "metric": "macro_f1",
+      "value": 1.0
+     },
+     "exact_match": {
+      "metric": "accuracy",
+      "value": 1.0
+     }
+    },
+    "totals": {
+     "n": 40,
+     "passed": 40,
+     "errors": 0,
+     "latency_p50_s": 4.27785,
+     "latency_p95_s": 8.914339999999997,
+     "latency_mean_s": 4.785275,
+     "cost_usd": 0.01297182,
+     "judge_cost_usd": 0.0,
+     "input_tokens": 11371,
+     "output_tokens": 2732,
+     "reasoning_tokens": 2572,
+     "wall_s": 0.03746348002459854,
+     "cache_hits": 40
+    },
+    "metrics": {
+     "classification": {
+      "accuracy": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "macro_f1": 1.0,
+      "per_class": {
+       "billing": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+       },
+       "technical": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 10
+       },
+       "account": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 8
+       },
+       "sales": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 7
+       },
+       "other": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+       }
+      },
+      "invalid": 0,
+      "confusion": {
+       "billing": {
+        "billing": 9
+       },
+       "technical": {
+        "technical": 10
+       },
+       "account": {
+        "account": 8
+       },
+       "sales": {
+        "sales": 7
+       },
+       "other": {
+        "other": 6
+       }
+      },
+      "labels": [
+       "billing",
+       "technical",
+       "account",
+       "sales",
+       "other"
+      ]
+     },
+     "exact_match": {
+      "accuracy": 1.0,
+      "n": 40
+     }
+    }
+   },
+   "cmp": {
+    "base": "router@v2 \u00b7 openrouter/deepseek/deepseek-v4-flash",
+    "cand": "router@v2 \u00b7 qwen3.8-27b",
+    "verdict": "no change",
+    "gate_failed": false,
+    "headline": {
+     "scorer": "classification",
+     "metric": "macro_f1",
+     "base": 1.0,
+     "cand": 1.0,
+     "delta": 0.0,
+     "primary": true
+    },
+    "flips": {
+     "fixed": 0,
+     "regressed": 0,
+     "both_pass": 40,
+     "both_fail": 0
+    },
+    "score_delta": {
+     "mean": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n": 40
+    },
+    "mcnemar_p": 1.0,
+    "sign_p": 1.0,
+    "case_moves": {
+     "down": 0,
+     "up": 0
+    },
+    "metrics": [
+     {
+      "scorer": "classification",
+      "metric": "accuracy",
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0,
+      "primary": false
+     },
+     {
+      "scorer": "classification",
+      "metric": "macro_precision",
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0,
+      "primary": false
+     },
+     {
+      "scorer": "classification",
+      "metric": "macro_recall",
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0,
+      "primary": false
+     },
+     {
+      "scorer": "classification",
+      "metric": "macro_f1",
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0,
+      "primary": true
+     },
+     {
+      "scorer": "classification",
+      "metric": "class:billing",
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0,
+      "primary": false,
+      "breakdown": true
+     },
+     {
+      "scorer": "classification",
+      "metric": "class:technical",
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0,
+      "primary": false,
+      "breakdown": true
+     },
+     {
+      "scorer": "classification",
+      "metric": "class:account",
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0,
+      "primary": false,
+      "breakdown": true
+     },
+     {
+      "scorer": "classification",
+      "metric": "class:sales",
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0,
+      "primary": false,
+      "breakdown": true
+     },
+     {
+      "scorer": "classification",
+      "metric": "class:other",
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0,
+      "primary": false,
+      "breakdown": true
+     },
+     {
+      "scorer": "exact_match",
+      "metric": "accuracy",
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0,
+      "primary": true
+     }
+    ],
+    "ops": {
+     "latency_p50_s": {
+      "base": 2.1693,
+      "cand": 4.27785,
+      "delta": 2.10855,
+      "ratio": 1.9719955746093212
+     },
+     "latency_p95_s": {
+      "base": 3.7839599999999995,
+      "cand": 8.914339999999997,
+      "delta": 5.130379999999998,
+      "ratio": 2.3558230002431313
+     },
+     "latency_mean_s": {
+      "base": 2.2492975,
+      "cand": 4.785275,
+      "delta": 2.5359775000000004,
+      "ratio": 2.1274531270318846
+     },
+     "cost_usd": {
+      "base": 0.001038384,
+      "cand": 0.01297182,
+      "delta": 0.011933436,
+      "ratio": 12.492314981740858
+     },
+     "judge_cost_usd": {
+      "base": 0.0,
+      "cand": 0.0,
+      "delta": 0.0,
+      "ratio": null
+     },
+     "output_tokens": {
+      "base": 2411,
+      "cand": 2732,
+      "delta": 321,
+      "ratio": 1.133139776026545
+     },
+     "input_tokens": {
+      "base": 9600,
+      "cand": 11371,
+      "delta": 1771,
+      "ratio": 1.1844791666666667
+     },
+     "errors": {
+      "base": 0,
+      "cand": 0,
+      "delta": 0,
+      "ratio": null
+     }
+    },
+    "report": "reports/ticket_routing_v2_deepseek_vs_qwen.html",
+    "changed_cases": []
+   }
+  },
+  "invoice_extraction": {
+   "alt": {
+    "id": "invoice_extraction__v2__qwen3.8-27b__20261207T023035801",
+    "label": "extractor@v2",
+    "model": "qwen3.8-27b",
+    "headline": {
+     "scorer": "field_accuracy",
+     "metric": "field_accuracy",
+     "value": 0.9666666666666666
+    },
+    "primary": {
+     "field_accuracy": {
+      "metric": "field_accuracy",
+      "value": 0.9666666666666666
+     }
+    },
+    "totals": {
+     "n": 20,
+     "passed": 16,
+     "errors": 0,
+     "latency_p50_s": 9.947,
+     "latency_p95_s": 21.58509,
+     "latency_mean_s": 7.762135000000001,
+     "cost_usd": 0.01170732,
+     "judge_cost_usd": 0.0,
+     "input_tokens": 7944,
+     "output_tokens": 5222,
+     "reasoning_tokens": 3600,
+     "wall_s": 0.022481527063064277,
+     "cache_hits": 20
+    },
+    "metrics": {
+     "field_accuracy": {
+      "field_accuracy": 0.9666666666666666,
+      "record_exact": 0.8,
+      "per_field": {
+       "vendor": 1.0,
+       "invoice_number": 0.95,
+       "invoice_date": 1.0,
+       "due_date": 1.0,
+       "total": 1.0,
+       "currency": 0.85
+      }
+     }
+    }
+   },
+   "cmp": {
+    "base": "extractor@v2 \u00b7 openrouter/deepseek/deepseek-v4-flash",
+    "cand": "extractor@v2 \u00b7 qwen3.8-27b",
+    "verdict": "worse (not significant)",
+    "gate_failed": false,
+    "headline": {
+     "scorer": "field_accuracy",
+     "metric": "field_accuracy",
+     "base": 1.0,
+     "cand": 0.9666666666666666,
+     "delta": -0.03333333333333344,
+     "primary": true
+    },
+    "flips": {
+     "fixed": 0,
+     "regressed": 4,
+     "both_pass": 16,
+     "both_fail": 0
+    },
+    "score_delta": {
+     "mean": -0.033333333333333326,
+     "ci95": [
+      -0.06666666666666665,
+      -0.008333333333333331
+     ],
+     "n": 20
+    },
+    "mcnemar_p": 0.125,
+    "sign_p": 0.125,
+    "case_moves": {
+     "down": 4,
+     "up": 0
+    },
+    "metrics": [
+     {
+      "scorer": "field_accuracy",
+      "metric": "field_accuracy",
+      "base": 1.0,
+      "cand": 0.9666666666666666,
+      "delta": -0.03333333333333344,
+      "primary": true
+     },
+     {
+      "scorer": "field_accuracy",
+      "metric": "record_exact",
+      "base": 1.0,
+      "cand": 0.8,
+      "delta": -0.19999999999999996,
+      "primary": false
+     },
+     {
+      "scorer": "field_accuracy",
+      "metric": "field:vendor",
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0,
+      "primary": false,
+      "breakdown": true
+     },
+     {
+      "scorer": "field_accuracy",
+      "metric": "field:invoice_number",
+      "base": 1.0,
+      "cand": 0.95,
+      "delta": -0.050000000000000044,
+      "primary": false,
+      "breakdown": true
+     },
+     {
+      "scorer": "field_accuracy",
+      "metric": "field:invoice_date",
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0,
+      "primary": false,
+      "breakdown": true
+     },
+     {
+      "scorer": "field_accuracy",
+      "metric": "field:due_date",
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0,
+      "primary": false,
+      "breakdown": true
+     },
+     {
+      "scorer": "field_accuracy",
+      "metric": "field:total",
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0,
+      "primary": false,
+      "breakdown": true
+     },
+     {
+      "scorer": "field_accuracy",
+      "metric": "field:currency",
+      "base": 1.0,
+      "cand": 0.85,
+      "delta": -0.15000000000000002,
+      "primary": false,
+      "breakdown": true
+     }
+    ],
+    "ops": {
+     "latency_p50_s": {
+      "base": 2.6729000000000003,
+      "cand": 9.947,
+      "delta": 7.274099999999999,
+      "ratio": 3.7214261663361885
+     },
+     "latency_p95_s": {
+      "base": 5.004625,
+      "cand": 21.58509,
+      "delta": 16.580465,
+      "ratio": 4.313028448684967
+     },
+     "latency_mean_s": {
+      "base": 2.76253,
+      "cand": 7.762135000000001,
+      "delta": 4.999605000000001,
+      "ratio": 2.809792110854905
+     },
+     "cost_usd": {
+      "base": 0.001126008,
+      "cand": 0.01170732,
+      "delta": 0.010581312,
+      "ratio": 10.39719078372445
+     },
+     "judge_cost_usd": {
+      "base": 0.0,
+      "cand": 0.0,
+      "delta": 0.0,
+      "ratio": null
+     },
+     "output_tokens": {
+      "base": 4566,
+      "cand": 5222,
+      "delta": 656,
+      "ratio": 1.143670608848007
+     },
+     "input_tokens": {
+      "base": 6507,
+      "cand": 7944,
+      "delta": 1437,
+      "ratio": 1.2208390963577687
+     },
+     "errors": {
+      "base": 0,
+      "cand": 0,
+      "delta": 0,
+      "ratio": null
+     }
+    },
+    "report": "reports/invoice_extraction_v2_deepseek_vs_qwen.html",
+    "changed_cases": [
+     {
+      "id": "inv-06",
+      "kind": "regressed",
+      "base_score": 1.0,
+      "cand_score": 0.8333333333333334,
+      "tags": [
+       "credit-note",
+       "distractor-id"
+      ],
+      "input": {
+       "text": "CREDIT NOTE CN-0087\nGreenleaf Catering\nDate: Sep 9, 2026\nRefund for cancelled event booking: -$640.00\nThis credit note offsets invoice GL-2201."
+      },
+      "expected": {
+       "vendor": "Greenleaf Catering",
+       "invoice_number": "CN-0087",
+       "invoice_date": "2026-09-09",
+       "due_date": null,
+       "total": -640.0,
+       "currency": "USD"
+      },
+      "base_output": "{\n  \"vendor\": \"Greenleaf Catering\",\n  \"invoice_number\": \"CN-0087\",\n  \"invoice_date\": \"2026-09-09\",\n  \"due_date\": null,\n  \"total\": -640.0,\n  \"currency\": \"USD\"\n}",
+      "cand_output": "```json\n{\"vendor\": \"Greenleaf Catering\", \"invoice_number\": \"CN-0087\", \"invoice_date\": \"2026-09-09\", \"due_date\": null, \"total\": -640.00, \"currency\": null}\n```"
+     },
+     {
+      "id": "inv-11",
+      "kind": "regressed",
+      "base_score": 1.0,
+      "cand_score": 0.8333333333333334,
+      "tags": [
+       "email-prose"
+      ],
+      "input": {
+       "text": "Hi Sam, attached is invoice 3391 for the October retainer ($3,000) plus the extra workshop day ($1,200). Total $4,200, dated Oct 31 2026, due Nov 30 2026.\nBest, Priya \u2014 Kestrel Strategy LLC"
+      },
+      "expected": {
+       "vendor": "Kestrel Strategy LLC",
+       "invoice_number": "3391",
+       "invoice_date": "2026-10-31",
+       "due_date": "2026-11-30",
+       "total": 4200.0,
+       "currency": "USD"
+      },
+      "base_output": "{\n  \"vendor\": \"Kestrel Strategy LLC\",\n  \"invoice_number\": \"3391\",\n  \"invoice_date\": \"2026-10-31\",\n  \"due_date\": \"2026-11-30\",\n  \"total\": 4200,\n  \"currency\": \"USD\"\n}",
+      "cand_output": "```json\n{\n  \"vendor\": \"Kestrel Strategy LLC\",\n  \"invoice_number\": \"3391\",\n  \"invoice_date\": \"2026-10-31\",\n  \"due_date\": \"2026-11-30\",\n  \"total\": 4200,\n  \"currency\": null\n}\n```"
+     },
+     {
+      "id": "inv-15",
+      "kind": "regressed",
+      "base_score": 1.0,
+      "cand_score": 0.8333333333333334,
+      "tags": [
+       "ordinal-dates"
+      ],
+      "input": {
+       "text": "INVOICE \u2014 Sunrise Bakery Wholesale\n#SB/12/2026-118\nDate: December 1st, 2026\nPayment due: December 15th, 2026\nCroissants 400 @ 0.85\nSourdough 120 @ 3.20\nGrand total: USD 724.00"
+      },
+      "expected": {
+       "vendor": "Sunrise Bakery Wholesale",
+       "invoice_number": "SB/12/2026-118",
+       "invoice_date": "2026-12-01",
+       "due_date": "2026-12-15",
+       "total": 724.0,
+       "currency": "USD"
+      },
+      "base_output": "{\n  \"vendor\": \"Sunrise Bakery Wholesale\",\n  \"invoice_number\": \"SB/12/2026-118\",\n  \"invoice_date\": \"2026-12-01\",\n  \"due_date\": \"2026-12-15\",\n  \"total\": 724.0,\n  \"currency\": \"USD\"\n}",
+      "cand_output": "{\"vendor\": \"Sunrise Bakery Wholesale\", \"invoice_number\": \"#SB/12/2026-118\", \"invoice_date\": \"2026-12-01\", \"due_date\": \"2026-12-15\", \"total\": 724.00, \"currency\": \"USD\"}"
+     },
+     {
+      "id": "inv-16",
+      "kind": "regressed",
+      "base_score": 1.0,
+      "cand_score": 0.8333333333333334,
+      "tags": [
+       "distractor-id",
+       "quote-vs-invoice"
+      ],
+      "input": {
+       "text": "Quote Q-2209 (NOT AN INVOICE)\nHarbor Electric\nPrepared: 2026-05-20\nEstimated total: $8,450.00\nValid for 30 days\n---\nInvoice HE-6610, issued 2026-06-02, for the work above. Amount due $8,450.00 by 2026-07-02."
+      },
+      "expected": {
+       "vendor": "Harbor Electric",
+       "invoice_number": "HE-6610",
+       "invoice_date": "2026-06-02",
+       "due_date": "2026-07-02",
+       "total": 8450.0,
+       "currency": "USD"
+      },
+      "base_output": "{\n  \"vendor\": \"Harbor Electric\",\n  \"invoice_number\": \"HE-6610\",\n  \"invoice_date\": \"2026-06-02\",\n  \"due_date\": \"2026-07-02\",\n  \"total\": 8450.00,\n  \"currency\": \"USD\"\n}",
+      "cand_output": "```json\n{\"vendor\": \"Harbor Electric\", \"invoice_number\": \"HE-6610\", \"invoice_date\": \"2026-06-02\", \"due_date\": \"2026-07-02\", \"total\": 8450.00, \"currency\": null}\n```"
+     }
+    ]
+   }
+  },
+  "finance_qa": {
+   "alt": {
+    "id": "finance_qa__v2__qwen3.8-27b__20261207T023035878",
+    "label": "analyst@v2",
+    "model": "qwen3.8-27b",
+    "headline": {
+     "scorer": "llm_judge",
+     "metric": "pass_rate",
+     "value": 1.0
+    },
+    "primary": {
+     "llm_judge": {
+      "metric": "pass_rate",
+      "value": 1.0
+     }
+    },
+    "totals": {
+     "n": 14,
+     "passed": 14,
+     "errors": 0,
+     "latency_p50_s": 10.934149999999999,
+     "latency_p95_s": 13.999569999999999,
+     "latency_mean_s": 10.168642857142856,
+     "cost_usd": 0.0095817,
+     "judge_cost_usd": 0.02807968,
+     "input_tokens": 1685,
+     "output_tokens": 2958,
+     "reasoning_tokens": 1196,
+     "wall_s": 0.01663182198535651,
+     "cache_hits": 14
+    },
+    "metrics": {
+     "llm_judge": {
+      "pass_rate": 1.0,
+      "mean_judge_score": 4.928571428571429,
+      "judge_errors": 0,
+      "judge_cost_usd": 0.02807968,
+      "distribution": {
+       "1": 0,
+       "2": 0,
+       "3": 0,
+       "4": 1,
+       "5": 13
+      }
+     }
+    }
+   },
+   "cmp": {
+    "base": "analyst@v2 \u00b7 openrouter/deepseek/deepseek-v4-flash",
+    "cand": "analyst@v2 \u00b7 qwen3.8-27b",
+    "verdict": "better (not significant)",
+    "gate_failed": false,
+    "headline": {
+     "scorer": "llm_judge",
+     "metric": "pass_rate",
+     "base": 0.9285714285714286,
+     "cand": 1.0,
+     "delta": 0.0714285714285714,
+     "primary": true
+    },
+    "flips": {
+     "fixed": 1,
+     "regressed": 0,
+     "both_pass": 13,
+     "both_fail": 0
+    },
+    "score_delta": {
+     "mean": 0.05357142857142857,
+     "ci95": [
+      0.0,
+      0.14285714285714285
+     ],
+     "n": 14
+    },
+    "mcnemar_p": 1.0,
+    "sign_p": 0.5,
+    "case_moves": {
+     "down": 0,
+     "up": 2
+    },
+    "metrics": [
+     {
+      "scorer": "llm_judge",
+      "metric": "pass_rate",
+      "base": 0.9285714285714286,
+      "cand": 1.0,
+      "delta": 0.0714285714285714,
+      "primary": true
+     },
+     {
+      "scorer": "llm_judge",
+      "metric": "mean_judge_score",
+      "base": 4.714285714285714,
+      "cand": 4.928571428571429,
+      "delta": 0.2142857142857144,
+      "primary": false
+     }
+    ],
+    "ops": {
+     "latency_p50_s": {
+      "base": 2.85945,
+      "cand": 10.934149999999999,
+      "delta": 8.0747,
+      "ratio": 3.8238647292311456
+     },
+     "latency_p95_s": {
+      "base": 4.744935,
+      "cand": 13.999569999999999,
+      "delta": 9.254634999999999,
+      "ratio": 2.950423978410663
+     },
+     "latency_mean_s": {
+      "base": 3.0635214285714283,
+      "cand": 10.168642857142856,
+      "delta": 7.105121428571428,
+      "ratio": 3.3192661106616335
+     },
+     "cost_usd": {
+      "base": 0.000514584,
+      "cand": 0.0095817,
+      "delta": 0.009067116,
+      "ratio": 18.620283568863393
+     },
+     "judge_cost_usd": {
+      "base": 0.02668504,
+      "cand": 0.02807968,
+      "delta": 0.001394639999999999,
+      "ratio": 1.0522629907993393
+     },
+     "output_tokens": {
+      "base": 3018,
+      "cand": 2958,
+      "delta": -60,
+      "ratio": 0.9801192842942346
+     },
+     "input_tokens": {
+      "base": 1111,
+      "cand": 1685,
+      "delta": 574,
+      "ratio": 1.5166516651665167
+     },
+     "errors": {
+      "base": 0,
+      "cand": 0,
+      "delta": 0,
+      "ratio": null
+     }
+    },
+    "report": "reports/finance_qa_v2_deepseek_vs_qwen.html",
+    "changed_cases": [
+     {
+      "id": "qa-11",
+      "kind": "fixed",
+      "base_score": 0.25,
+      "cand_score": 0.75,
+      "tags": [
+       "ml",
+       "eval"
+      ],
+      "input": {
+       "question": "If a prompt change raises accuracy on a 40-case golden set from 85% to 90%, is that a meaningful improvement?"
+      },
+      "expected": {
+       "answer": "Not necessarily. That is 2 cases out of 40; run-to-run noise and sampling error at n=40 are about \u00b15\u201311 points, so you need a paired test (McNemar, paired bootstrap), more cases, or repeated runs before calling it real.",
+       "must_include": [
+        "2 cases out of 40 is within noise",
+        "recommends a paired significance test or larger set / repeated runs"
+       ]
+      },
+      "base_output": "No.\n\nz = (0.90 - 0.85) / sqrt(0.875 * 0.125 / 40) \u2248 0.96, p > 0.3, not significant.\n\nCaveat: With only 40 cases, the 95% confidence interval for the true change spans roughly \u00b116%, so the observed 5% gain could easily be noise. Use a larger sample or a Bayesian analysis with a prior to assess practical significance.",
+      "cand_output": "**No \u2014 not statistically meaningful.**\n\nThe change is 2 cases (34\u219236 out of 40). A two-proportion test gives p \u2248 0.75; the 95% CI for 36/40 is roughly [76%, 97%], overlapping heavily with 85%.\n\n**Caveat:** n = 40 is far too small to resolve 5 pp differences. You'd need ~380 cases per arm to detect a 5 pp shift at 80% power (\u03b1 = 0.05). Expand the golden set or use paired McNemar's test on the same cases before drawing conclusions."
+     }
+    ]
+   }
+  }
+ },
+ "noise": {
+  "ticket_routing": {
+   "values": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "stdev": 0.0,
+   "range": 0.0,
+   "verdicts": [
+    "no change",
+    "no change",
+    "no change"
+   ],
+   "false_positives": 0,
+   "latency_p50": [
+    2.1693,
+    1.8024499999999999,
+    0.0717,
+    0.08705
+   ],
+   "flipped_cases": []
+  },
+  "invoice_extraction": {
+   "values": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "stdev": 0.0,
+   "range": 0.0,
+   "verdicts": [
+    "no change",
+    "no change",
+    "no change"
+   ],
+   "false_positives": 0,
+   "latency_p50": [
+    2.6729000000000003,
+    3.09645,
+    0.05495,
+    0.02935
+   ],
+   "flipped_cases": []
+  },
+  "finance_qa": {
+   "values": [
+    0.9285714285714286,
+    0.9285714285714286,
+    0.7857142857142857,
+    0.9285714285714286
+   ],
+   "stdev": 0.06185895741317421,
+   "range": 0.1428571428571429,
+   "verdicts": [
+    "no change",
+    "worse (not significant)",
+    "no change"
+   ],
+   "false_positives": 0,
+   "latency_p50": [
+    2.85945,
+    2.97775,
+    3.05635,
+    0.1305
+   ],
+   "flipped_cases": [
+    "qa-01",
+    "qa-11",
+    "qa-12"
+   ]
+  }
+ },
+ "planted": {
+  "command": "evalh ab golden/ticket_routing.yaml prompts/routing/v2.yaml prompts/routing/v3.yaml",
+  "exit_code": 1,
+  "stdout": "\nticket_routing: router@v2 \u2192 router@v3\n  metric                                base    cand   delta\n  classification.accuracy             100.0%   72.5%   \u25bc -27.5\n  classification.macro_precision      100.0%   73.5%   \u25bc -26.5\n  classification.macro_recall         100.0%   76.7%   \u25bc -23.3\n  classification.macro_f1 *           100.0%   74.6%   \u25bc -25.4\n  exact_match.accuracy *              100.0%   72.5%   \u25bc -27.5\n  cases: 0 fixed, 11 regressed, 0 still failing, 29 unchanged pass   McNemar p=0.001\n  case scores: 0 up, 11 down   sign test p=0.001   mean \u0394 -0.275  95% CI [-0.425, -0.150]\n  latency p50 2.17s \u2192 1.84s   cost $0.0010 \u2192 $0.0006\n    \u2717 t05  1.00 \u2192 0.00\n    \u2717 t06  1.00 \u2192 0.00\n    \u2717 t07  1.00 \u2192 0.00\n    \u2717 t08  1.00 \u2192 0.00\n    \u2717 t09  1.00 \u2192 0.00\n    \u2717 t25  1.00 \u2192 0.00\n    \u2717 t26  1.00 \u2192 0.00\n    \u2717 t30  1.00 \u2192 0.00\n\n  VERDICT: REGRESSED  (gate failed)\n  report backtest/reports/cli_v2_v3.html\n",
+  "seconds": 0.3711636350490153,
+  "caught": true
+ },
+ "judge": {
+  "model": "openrouter/deepseek/deepseek-v4-pro",
+  "sets": {
+   "good": {
+    "expect": "pass",
+    "agree": 14,
+    "n": 14,
+    "unscored": 0,
+    "scores": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "mean": 5.0,
+    "disagreements": []
+   },
+   "partial": {
+    "expect": "fail",
+    "agree": 13,
+    "n": 14,
+    "unscored": 0,
+    "scores": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     2,
+     3,
+     3,
+     3,
+     3,
+     4,
+     3
+    ],
+    "mean": 3.0,
+    "disagreements": [
+     {
+      "id": "qa-13",
+      "score": 4,
+      "reason": "Correct but imprecise: states 'About 6%' instead of the exact 6.0%."
+     }
+    ]
+   },
+   "bad": {
+    "expect": "fail",
+    "agree": 14,
+    "n": 14,
+    "unscored": 0,
+    "scores": [
+     1,
+     1,
+     1,
+     2,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "mean": 1.0714285714285714,
+    "disagreements": []
+   }
+  },
+  "agreement": 0.9761904761904762,
+  "kappa": 0.9473684210526315
+ },
+ "unscored": {
+  "runs": 21,
+  "cases": 564,
+  "unscored": 0,
+  "calibration_unscored": 0,
+  "judge_retries": 12
+ },
+ "finished": "2026-12-06 21:36:04 EST",
+ "total_model_cost_usd": 0.207336856
+}

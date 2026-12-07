@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>finance_qa analyst@v1</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111315);--ink:light-dark(#15171a,#e9ebee);--mute:light-dark(#5d636b,#9aa1aa);--rule:light-dark(#e3e6ea,#2a2e33);--panel:light-dark(#f5f6f8,#181b1e);--up:light-dark(#0b7a3e,#4cc98a);--down:light-dark(#c62a1c,#ff6b5e);--acc:#ff4f00}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:auto;padding:28px max(4vw,16px) 60px}h1{font-size:30px;line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}h2{font-size:19px;margin:34px 0 10px}
+.sub{color:var(--mute)}.verdict{display:inline-block;padding:4px 10px;border-radius:6px;font-weight:600;margin:12px 0}
+.v-improved{background:color-mix(in srgb,var(--up) 18%,transparent);color:var(--up)}.v-regressed{background:color-mix(in srgb,var(--down) 18%,transparent);color:var(--down)}.v-other{background:var(--panel)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin:14px 0}.kpi{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-space:nowrap}.up{color:var(--up)}.down{color:var(--down)}
+details{border:1px solid var(--rule);border-radius:8px;margin:6px 0;background:var(--panel)}summary{cursor:pointer;padding:9px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tag{font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid var(--rule);color:var(--mute)}.k-regressed{color:var(--down);font-weight:600}.k-fixed{color:var(--up);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:0 12px 12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font:12.5px/1.45 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px;max-height:320px;overflow:auto}
+.bar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.cm td{text-align:center}.warn{background:color-mix(in srgb,var(--acc) 14%,transparent);padding:8px 12px;border-radius:6px}
+</style></head><body><main>
+
+
+
+<h1>finance_qa · analyst@v1</h1>
+<div class="sub">openrouter/deepseek/deepseek-v4-flash · 14 cases · 2026-12-07T02:30:35+00:00</div>
+<div class="kpis">
+<div class="kpi"><span>pass_rate</span><b>92.9%</b></div>
+<div class="kpi"><span>Cases passed</span><b>13/14</b>0 errors</div>
+<div class="kpi"><span>Latency p50 / p95</span><b>4.89 s</b>p95 8.16 s</div>
+<div class="kpi"><span>Cost</span><b>$0.0009</b>judge $0.0184</div>
+</div>
+<h2>llm_judge</h2>
+
+
+<p>Judge score distribution: 1★ × 0, 2★ × 0, 3★ × 1, 4★ × 0, 5★ × 13 · mean 4.86</p>
+
+<h2>Cases</h2>
+<details><summary><b>qa-11</b><span class="k-regressed">fail</span><span>0.50</span><span class="sub">4.88 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "question": "If a prompt change raises accuracy on a 40-case golden set from 85% to 90%, is that a meaningful improvement?"
+}</pre><b>Expected</b><pre>{
+ "answer": "Not necessarily. That is 2 cases out of 40; run-to-run noise and sampling error at n=40 are about ±5–11 points, so you need a paired test (McNemar, paired bootstrap), more cases, or repeated runs before calling it real.",
+ "must_include": [
+  "2 cases out of 40 is within noise",
+  "recommends a paired significance test or larger set / repeated runs"
+ ]
+}</pre></div><div><b>Output</b><pre>The improvement from 85% to 90% on a 40-case golden set represents only 2 additional correct answers (from 34 to 36). With such a small sample, the change is not statistically significant at typical confidence levels (e.g., a two-proportion z-test yields a p-value &gt; 0.05). Therefore, it is not a meaningful improvement in a statistical sense, though it might be considered a minor practical gain depending on context.</pre><pre>{
+ "llm_judge": {
+  "score": 0.5,
+  "passed": false,
+  "judge": {
+   "cost_usd": 0.0,
+   "latency_s": 0.025432341964915395,
+   "cached": true,
+   "attempts": 1
+  },
+  "detail": {
+   "judge_score": 3,
+   "reason": "The answer notes the small change and lack of statistical significance but does not recommend a proper evaluation method like a paired test or more data.",
+   "missing": [
+    "recommends a paired significance test or larger set / repeated runs"
+   ],
+   "errors": []
+  }
+ }
+}</pre></div></div></details><details><summary><b>qa-01</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">8.27 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "question": "A company\u0027s revenue grew from $40M to $58M over 3 years. What is the compound annual growth rate?"
+}</pre><b>Expected</b><pre>{
+ "answer": "About 13.2% per year: (58/40)^(1/3) − 1 = 1.45^(1/3) − 1 ≈ 0.132.",
+ "must_include": [
+  "CAGR ≈ 13.2% (13.1–13.3% acceptable)",
+  "uses the compound formula, not 45%/3 = 15%"
+ ]
+}</pre></div><div><b>Output</b><pre>The compound annual growth rate (CAGR) is calculated using the formula:
+
+\[
+\text{CAGR} = \left( \frac{\text{Final Value}}{\text{Initial Value}} \right)^{\frac{1}{n}} - 1
+\]
+
+where the initial value is $40M, final value is $58M, and \( n = 3 \) years.
+
+\[
+\text{CAGR} = \left( \frac{58}{40} \right)^{\frac{1}{3}} - 1 = (1.45)^{\frac{1}{3}} - 1
+\]
+
+The cube root of 1.45 is approximately 1.1319, so:
+
+\[
+\text{CAGR} \approx 1.1319 - 1 = 0.1319 = 13.19\%
+\]
+
+Thus, the compound annual growth rate is approximately **13.19%**.</pre><pre>{
+ "llm_judge": {
+  "score": 1.0,
+  "passed": true,
+  "judge": {
+   "cost_usd": 0.00073184,
+   "latency_s": 3.3292566490126774,
+   "cached": true,
+   "attempts": 1
+  },
+  "detail": {
+   "judge_score": 5,
+   "reason": "The answer correctly calculates CAGR using the compound formula and gives 13.19%, which falls within the acceptable range. No required points are missing or false.",
+   "missing": [],
+   "errors": []
+  }
+ }
+}</pre></div></div></details><details><summary><b>qa-02</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">5.36 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "question": "What is survivorship bias in a stock backtest, and how do you avoid it?"
+}</pre><b>Expected</b><pre>{
+ "answer": "Testing only on companies that still exist today drops the ones that went bankrupt, were delisted or acquired, which inflates historical returns. Avoid it by using point-in-time constituent lists that include delisted securities and their final returns.",
+ "must_include": [
+  "excluding delisted/failed firms inflates results",
+  "fix: point-in-time universe including delisted securities"
+ ]
+}</pre></div><div><b>Output</b><pre>**Survivorship bias** in a stock backtest occurs when the dataset used for testing only includes stocks that are currently alive (i.e., still listed and trading), while excluding those that have been delisted, gone bankrupt, or been acquired. This creates a distorted, overly optimistic view of historical performance because the failures are hidden.
+
+### How it skews results
+- The backtest only sees the winners that survived, ignoring the losers that would have dragged down real-world returns.
+- Strategies appear more profitable and less risky than they actually were, leading to overconfidence and poor future performance.
+
+### How to avoid it
+1. **Use survivorship‑bias‑free datasets** – Obtain historical databases that include all stocks that ever existed, with delisting returns (e.g., from CRSP, Compustat, or providers like Sharadar, Quandl).
+2. **Include delisted stocks** – When a stock is removed from an exchange, incorporate its final price and any subsequent delisting payout (often $0 or a small amount) into the backtest.
+3. **Simulate realistic rebalancing** – Automatically replace delisted stocks with the next available stock in the universe, just as a real portfolio manager would.
+4. **Test on out‑of‑sample periods** – Validate the strategy on data not used during development to catch hidden biases.
+5. **Cross‑check with index returns** – Compare your backtest performance to a well‑known index that accounts for survivorship (e.g., the S&amp;P 500 is survivorship‑biased; better to use an index like the CRSP total market index).
+
+By eliminating survivorship bias, your backtest will more accurately reflect the risks and returns a live strategy would have encountered.</pre><pre>{
+ "llm_judge": {
+  "score": 1.0,
+  "passed": true,
+  "judge": {
+   "cost_usd": 0.00204504,
+   "latency_s": 12.22545813198667,
+   "cached": true,
+   "attempts": 1
+  },
+  "detail": {
+   "judge_score": 5,
+   "reason": "The candidate correctly explains that excluding delisted or failed firms inflates results, and describes avoiding bias by using datasets that include all historical stocks with delisting returns (i.e., point-in-time universe). Both required points are covered with no false statements.",
+   "missing": [],
+   "errors": []
+  }
+ }
+}</pre></div></div></details><details><summary><b>qa-03</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">6.21 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "question": "What is look-ahead bias? Give one concrete example."
+}</pre><b>Expected</b><pre>{
+ "answer": "Using information in a backtest that would not have been available at the decision time. Example: trading on quarterly earnings on the fiscal quarter-end date, when they were only published weeks later; or using restated data.",
+ "must_include": [
+  "definition: using data not available at the time",
+  "a concrete, correct example"
+ ]
+}</pre></div><div><b>Output</b><pre>Look-ahead bias, also known as &#34;future information bias,&#34; occurs when a model or analysis inadvertently uses data that would not have been available at the time of the decision or prediction. This artificially inflates the apparent accuracy or performance of the model, leading to overly optimistic results that cannot be replicated in real-time trading or forecasting.
+
+**Concrete example:**  
+Suppose you are backtesting a stock trading strategy that buys a stock when its 50-day moving average crosses above its 200-day moving average. If you compute the moving averages using the *entire* dataset (including future prices) rather than only data available up to each trading day, you introduce look-ahead bias. For instance, on January 1, 2023, you might incorrectly include stock prices from February 2023 to calculate the moving averages, making the crossover appear to occur earlier or more profitably than it actually would have. In reality, a trader on January 1 would not have known future prices, so the backtest would overstate the strategy&#39;s historical returns.</pre><pre>{
+ "llm_judge": {
+  "score": 1.0,
+  "passed": true,
+  "judge": {
+   "cost_usd": 0.00165464,
+   "latency_s": 7.43493569502607,
+   "cached": true,
+   "attempts": 1
+  },
+  "detail": {
+   "judge_score": 5,
+   "reason": "The definition correctly states using data not available at the time, and the moving average example is a concrete, correct illustration of look-ahead bias.",
+   "missing": [],
+   "errors": []
+  }
+ }
+}</pre></div></div></details><details><summary><b>qa-04</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.71 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "question": "A classifier flags 50 transactions as fraud; 40 are truly fraud. There were 80 fraudulent transactions in total. What are precision and recall?"
+}</pre><b>Expected</b><pre>{
+ "answer": "Precision = 40/50 = 0.80. Recall = 40/80 = 0.50.",
+ "must_include": [
+  "precision 0.80",
+  "recall 0.50"
+ ]
+}</pre></div><div><b>Output</b><pre>Precision = 40 / 50 = 0.8, Recall = 40 / 80 = 0.5.</pre><pre>{
+ "llm_judge": {
+  "score": 1.0,
+  "passed": true,
+  "judge": {
+   "cost_usd": 0.00041672,
+   "latency_s": 3.1277150980895385,
+   "cached": true,
+   "attempts": 1
+  },
+  "detail": {
+   "judge_score": 5,
+   "reason": "The candidate answer correctly states precision as 0.8 and recall as 0.5, matching the reference exactly.",
+   "missing": [],
+   "errors": []
+  }
+ }
+}</pre></div></div></details><details><summary><b>qa-05</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">3.03 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "question": "Why can accuracy be a misleading metric for fraud detection?"
+}</pre><b>Expected</b><pre>{
+ "answer": "Fraud is rare, so a model that predicts \u0027not fraud\u0027 for everything gets very high accuracy while catching nothing. Use precision, recall, F1, PR-AUC or cost-weighted metrics instead.",
+ "must_include": [
+  "class imbalance makes the trivial classifier score high",
+  "names a better metric (precision/recall/F1/PR-AUC)"
+ ]
+}</pre></div><div><b>Output</b><pre>Accuracy can be misleading for fraud detection because fraud datasets are typically highly imbalanced—legitimate transactions vastly outnumber fraudulent ones. In such cases, a naive model that simply predicts &#34;not fraud&#34; for every transaction can achieve very high accuracy (e.g., 99.9%), but it fails to catch any actual fraud. This high accuracy masks the model&#39;s complete inability to detect the rare, critical fraud cases. Therefore, accuracy does not reflect the true performance in identifying fraud; metrics like precision, recall, F1-score, or area under the precision-recall curve (AUC-PR) are more informative.</pre><pre>{
+ "llm_judge": {
+  "score": 1.0,
+  "passed": true,
+  "judge": {
+   "cost_usd": 0.00138288,
+   "latency_s": 8.052379381028004,
+   "cached": true,
+   "attempts": 1
+  },
+  "detail": {
+   "judge_score": 5,
+   "reason": "The answer correctly explains class imbalance leading to high accuracy for a trivial classifier and names better metrics (precision, recall, F1, PR-AUC), covering all required points with no false statements.",
+   "missing": [],
+   "errors": []
+  }
+ }
+}</pre></div></div></details><details><summary><b>qa-06</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.92 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "question": "A bond pays a 5% annual coupon and is priced at par. If market yields rise to 6%, does its price go up or down, and why?"
+}</pre><b>Expected</b><pre>{
+ "answer": "Down. Its fixed 5% coupon is now below what new bonds pay, so its price falls until its yield to maturity rises to about 6%. Bond prices move inversely to yields.",
+ "must_include": [
+  "price goes down",
+  "inverse price/yield relationship explained"
+ ]
+}</pre></div><div><b>Output</b><pre>The bond&#39;s price will go down. When market yields rise from 5% to 6%, the bond&#39;s fixed 5% coupon becomes less attractive compared to new bonds offering 6%, so investors will only buy it at a discount (below par) to compensate for the lower coupon. Thus, the price decreases.</pre><pre>{
+ "llm_judge": {
+  "score": 1.0,
+  "passed": true,
+  "judge": {
+   "cost_usd": 0.00109688,
+   "latency_s": 6.709890697035007,
+   "cached": true,
+   "attempts": 1
+  },
+  "detail": {
+   "judge_score": 5,
+   "reason": "Correctly states price goes down and explains inverse relationship between price and yield.",
+   "missing": [],
+   "errors": []
+  }
+ }
+}</pre></div></div></details><details><summary><b>qa-07</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">8.10 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "question": "What is the difference between a stock\u0027s beta and its correlation with the market?"
+}</pre><b>Expected</b><pre>{
+ "answer": "Correlation measures how consistently it moves with the market (−1 to 1), unitless and ignoring magnitude. Beta = correlation × (stock volatility / market volatility), so it measures the size of the move relative to the market; a stock can have low correlation but high beta if it\u0027s very volatile.",
+ "must_include": [
+  "correlation is direction/consistency without magnitude",
+  "beta = corr × σ_stock/σ_market (scales by relative volatility)"
+ ]
+}</pre></div><div><b>Output</b><pre>A stock&#39;s **beta** and its **correlation with the market** are related but distinct concepts in finance:
+
+- **Correlation** measures the strength and direction of the linear relationship between the stock&#39;s returns and the market&#39;s returns. It ranges from -1 to +1, indicating how closely the two move together (e.g., +1 means perfectly positive linear relationship, 0 means no linear relationship).
+
+- **Beta** measures the stock&#39;s sensitivity or systematic risk relative to the market. It is the slope of the regression line of stock returns on market returns, calculated as:  
+  \[
+  \beta = \frac{\text{Covariance(stock, market)}}{\text{Variance(market)}} = \text{Correlation(stock, market)} \times \frac{\text{StdDev(stock)}}{\text{StdDev(market)}}
+  \]
+  Beta can be any real number (e.g., 1.5 means the stock tends to move 1.5% for a 1% market move), while correlation is bounded between -1 and 1.
+
+**Key differences:**
+- **Scale:** Beta is scaled by the relative volatility of the stock versus the market; correlation is not.
+- **Interpretation:** Correlation tells you *how closely* the stock tracks the market (degree of co-movement), while beta tells you *how much* the stock is expected to move relative to the market (magnitude of sensitivity).
+- **Range:** Correlation is always between -1 and 1; beta can be any value (e.g., 0.5, 2.0, or even negative).
+
+**Example:** A stock with a high correlation (e.g., 0.95) but low relative volatility (e.g., half the market&#39;s volatility) will have a beta of 0.475, meaning it moves less than the market despite tracking it closely. Conversely, a stock with moderate correlation (e.g., 0.6) but high volatility (twice the market) will have a beta of 1.2, meaning it amplifies market moves.</pre><pre>{
+ "llm_judge": {
+  "score": 1.0,
+  "passed": true,
+  "judge": {
+   "cost_usd": 0.001048,
+   "latency_s": 3.615717253065668,
+   "cached": true,
+   "attempts": 1
+  },
+  "detail": {
+   "judge_score": 5,
+   "reason": "The answer clearly states that correlation measures consistency/direction without magnitude, and provides the beta formula as correlation times relative volatility, fully covering both required points.",
+   "missing": [],
+   "errors": []
+  }
+ }
+}</pre></div></div></details><details><summary><b>qa-08</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">7.71 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "question": "An LLM extraction pipeline gets 95% field-level accuracy across 6 fields. If errors were independent, roughly what share of documents would be fully correct?"
+}</pre><b>Expected</b><pre>{
+ "answer": "About 0.95^6 ≈ 73.5% of documents would have all six fields right.",
+ "must_include": [
+  "≈ 73–74%",
+  "computes 0.95^6"
+ ]
+}</pre></div><div><b>Output</b><pre>The probability that a single field is correct is 0.95. Assuming independence across 6 fields, the probability that all fields are correct is \(0.95^6\). Calculating this:
+
+\[
+0.95^2 = 0.9025, \quad 0.95^4 = (0.9025)^2 = 0.81450625, \quad 0.95^6 = 0.81450625 \times 0.9025 \approx 0.735091.
+\]
+
+Thus, about 73.5% of documents would be fully correct.
+
+\boxed{73.5\%}</pre><pre>{
+ "llm_judge": {
+  "score": 1.0,
+  "passed": true,
+  "judge": {
+   "cost_usd": 0.00119496,
+   "latency_s": 5.14315884897951,
+   "cached": true,
+   "attempts": 1
+  },
+  "detail": {
+   "judge_score": 5,
+   "reason": "Fully correct; states 73.5% and computes 0.95^6.",
+   "missing": [],
+   "errors": []
+  }
+ }
+}</pre></div></div></details><details><summary><b>qa-09</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.93 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "question": "What does a Sharpe ratio of 1.5 mean, and what\u0027s one weakness of the metric?"
+}</pre><b>Expected</b><pre>{
+ "answer": "Excess return over the risk-free rate is 1.5 times the volatility of returns (usually annualized). Weaknesses: it treats upside and downside volatility the same, assumes roughly normal returns and ignores tail risk, and can be gamed by illiquid or smoothed returns.",
+ "must_include": [
+  "excess return per unit of volatility",
+  "a valid weakness"
+ ]
+}</pre></div><div><b>Output</b><pre>A Sharpe ratio of 1.5 means that for every unit of risk (measured by standard deviation), the investment generates 1.5 units of excess return above the risk-free rate. This is generally considered very good, indicating strong risk-adjusted performance.
+
+One weakness of the Sharpe ratio is that it treats upside and downside volatility equally, penalizing gains and losses in the same way. In reality, investors typically prefer upside volatility (large gains) and dislike downside volatility (large losses), so a metric that only considers total standard deviation can be misleading.</pre><pre>{
+ "llm_judge": {
+  "score": 1.0,
+  "passed": true,
+  "judge": {
+   "cost_usd": 0.00169832,
+   "latency_s": 6.936104511958547,
+   "cached": true,
+   "attempts": 1
+  },
+  "detail": {
+   "judge_score": 5,
+   "reason": "Correctly explains excess return per unit of volatility and provides a valid weakness.",
+   "missing": [],
+   "errors": []
+  }
+ }
+}</pre></div></div></details><details><summary><b>qa-10</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">4.01 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "question": "What is overfitting in a trading strategy and name two ways to detect it."
+}</pre><b>Expected</b><pre>{
+ "answer": "Tuning a strategy to noise in historical data so it looks good in-sample but fails out of sample. Detect it with walk-forward / out-of-sample testing, counting the number of trials (deflated Sharpe), checking parameter stability, or comparing in-sample and out-of-sample performance.",
+ "must_include": [
+  "definition: fits noise, fails out of sample",
+  "two valid detection methods"
+ ]
+}</pre></div><div><b>Output</b><pre>**Overfitting** in a trading strategy occurs when the model is excessively tailored to historical data, capturing noise and random fluctuations rather than the underlying market pattern. This results in a strategy that performs exceptionally well on past data but fails to generalize to new, unseen market conditions, leading to poor out-of-sample performance.
+
+**Two ways to detect overfitting:**
+
+1. **Out-of-Sample (OOS) Testing**  
+   Split your historical data into two parts: an *in-sample* period for developing the strategy and an *out-of-sample* period (e.g., 20–30% of the data) that was never used during development. If the strategy performs significantly worse on the out-of-sample data compared to the in-sample data, overfitting is likely present.
+
+2. **Walk-Forward Analysis**  
+   This involves repeatedly training the strategy on a rolling window of historical data and testing it on the immediately following period. Overfitted strategies will show a sharp drop in performance or high variance in results across different forward-test periods, whereas a robust strategy maintains relatively stable performance.</pre><pre>{
+ "llm_judge": {
+  "score": 1.0,
+  "passed": true,
+  "judge": {
+   "cost_usd": 0.002132,
+   "latency_s": 12.247749538975768,
+   "cached": true,
+   "attempts": 1
+  },
+  "detail": {
+   "judge_score": 5,
+   "reason": "The answer correctly defines overfitting as fitting noise and failing out-of-sample, and provides two valid detection methods (out-of-sample testing and walk-forward analysis).",
+   "missing": [],
+   "errors": []
+  }
+ }
+}</pre></div></div></details><details><summary><b>qa-12</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">4.91 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "question": "What is the difference between EBITDA and free cash flow?"
+}</pre><b>Expected</b><pre>{
+ "answer": "EBITDA is earnings before interest, taxes, depreciation and amortization, an accrual-based operating profit proxy. Free cash flow is operating cash flow minus capital expenditures, so it reflects actual cash after working capital changes, taxes, interest (in most definitions) and capex.",
+ "must_include": [
+  "EBITDA excludes capex and working capital, accrual-based",
+  "FCF = operating cash flow − capex"
+ ]
+}</pre></div><div><b>Output</b><pre>EBITDA (Earnings Before Interest, Taxes, Depreciation, and Amortization) measures a company’s operating profitability by excluding non-cash expenses and financing decisions, but it does not account for changes in working capital, capital expenditures (capex), or cash taxes and interest. Free cash flow (FCF), typically defined as operating cash flow minus capital expenditures, represents the actual cash generated after necessary investments to maintain or grow the business. The key differences are:
+
+- **Capital expenditures**: EBITDA ignores capex; FCF subtracts it.
+- **Working capital**: EBITDA doesn’t consider changes in receivables, payables, or inventory; FCF reflects these cash impacts.
+- **Cash vs. accrual**: EBITDA is an accrual-based earnings metric; FCF is a pure cash measure.
+- **Interest and taxes**: EBITDA excludes them; FCF includes actual cash outflows for interest and taxes (since operating cash flow already accounts for them).
+
+In short, EBITDA is a proxy for operating performance, while FCF shows how much cash is truly available for debt repayment, dividends, or reinvestment.</pre><pre>{
+ "llm_judge": {
+  "score": 1.0,
+  "passed": true,
+  "judge": {
+   "cost_usd": 0.00191048,
+   "latency_s": 8.219045320991427,
+   "cached": true,
+   "attempts": 1
+  },
+  "detail": {
+   "judge_score": 5,
+   "reason": "The candidate correctly explains EBITDA as accrual-based excluding capex and working capital, and FCF as operating cash flow minus capex, with no false statements.",
+   "missing": [],
+   "errors": []
+  }
+ }
+}</pre></div></div></details><details><summary><b>qa-13</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.51 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "question": "A portfolio is 60% stocks (expected return 8%) and 40% bonds (expected return 3%). What is its expected return?"
+}</pre><b>Expected</b><pre>{
+ "answer": "0.6 × 8% + 0.4 × 3% = 4.8% + 1.2% = 6.0%.",
+ "must_include": [
+  "6.0%"
+ ]
+}</pre></div><div><b>Output</b><pre>The expected return of the portfolio is calculated as the weighted average of the expected returns of its components:
+
+\[
+\text{Expected return} = (0.60 \times 8\%) + (0.40 \times 3\%) = 4.8\% + 1.2\% = 6.0\%
+\]
+
+Thus, the portfolio&#39;s expected return is **6%**.</pre><pre>{
+ "llm_judge": {
+  "score": 1.0,
+  "passed": true,
+  "judge": {
+   "cost_usd": 0.00087152,
+   "latency_s": 6.324546035029925,
+   "cached": true,
+   "attempts": 1
+  },
+  "detail": {
+   "judge_score": 5,
+   "reason": "The candidate correctly calculates the weighted average and arrives at 6.0%, matching the reference exactly.",
+   "missing": [],
+   "errors": []
+  }
+ }
+}</pre></div></div></details><details><summary><b>qa-14</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">6.75 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "question": "Why should an LLM-as-judge itself be evaluated, and how?"
+}</pre><b>Expected</b><pre>{
+ "answer": "Judges have biases (position, verbosity, self-preference) and can be wrong, so their scores are only trustworthy once checked. Grade a labeled calibration set of known-good and known-bad answers (or human-labeled answers), measure agreement (accuracy, Cohen\u0027s kappa), and re-check when the judge model or rubric changes.",
+ "must_include": [
+  "judges are biased/error-prone",
+  "validate against human or known labels and measure agreement"
+ ]
+}</pre></div><div><b>Output</b><pre>## Why Evaluate an LLM-as-Judge?
+
+Using an LLM as an automatic evaluator (LLM-as-judge) is efficient and scalable, but it introduces risks that require the judge itself to be scrutinized:
+
+- **Bias and fairness**: LLMs exhibit systematic biases (e.g., favoring verbose, confident, or certain stylistic outputs) that can skew evaluations.
+- **Inconsistency**: The same input may receive different scores across repeated queries or context changes, undermining reliability.
+- **Misalignment with human values**: The judge may reward outputs that humans find unhelpful or harmful, or penalize correct but unconventional answers.
+- **Brittleness**: Small prompt variations or task nuances can drastically alter judgments.
+- **Gaming risk**: If the judge is known, models could optimize for its preferences rather than true quality.
+
+Thus, without evaluating the judge, you cannot trust its assessments—you risk perpetuating errors in downstream model selection, alignment, or leaderboards.
+
+## How to Evaluate an LLM-as-Judge?
+
+Evaluation methods fall into several categories:
+
+### 1. **Correlation with human judgments**
+- Compute metrics (Pearson/Spearman correlation, Cohen’s κ, accuracy) between LLM scores and human raters on a held-out benchmark.
+- Use inter-rater reliability (e.g., Krippendorff’s alpha) to compare multiple LLM judges or LLM vs. human.
+
+### 2. **Calibration and consistency**
+- **Self-consistency**: Run the same input multiple times and measure variance; low variance is desirable.
+- **Sensitivity to prompt changes**: Test with minor rewording, different rubric formats, or few-shot examples to detect instability.
+- **Calibration curves**: For tasks with confidence outputs, check if probabilities match actual correctness (e.g., expected calibration error).
+
+### 3. **Adversarial robustness**
+- Deliberately craft edge cases: ambiguous answers, subtly wrong but plausible outputs, or outputs that exploit known LLM biases (e.g., length, repetition).
+- Measure how often the judge is fooled by such examples compared to human experts.
+
+### 4. **Meta-evaluation benchmarks**
+- Use curated datasets (e.g., Chatbot Arena, LLMBar, BigGenBench) that provide gold-standard human preferences or known “correct” judgments.
+- Report metrics like accuracy, F1, or win-rate against a human majority.
+
+### 5. **Ablation and attribution**
+- Probe which aspects of the judge’s reasoning (e.g., chain-of-thought, rubric adherence) lead to errors—for instance, by asking it to explain its score and having a human verify the explanation.
+
+### 6. **Comparative evaluation**
+- Compare multiple LLM judges (e.g., GPT-4 vs. Claude vs. Llama) on the same task to identify systematic differences or consensus.
+
+A rigorous evaluation typically combines several of these approaches, especially correlation with human judgments and adversarial robustness, to build confidence that the LLM-as-judge is a reliable proxy.</pre><pre>{
+ "llm_judge": {
+  "score": 1.0,
+  "passed": true,
+  "judge": {
+   "cost_usd": 0.00221488,
+   "latency_s": 8.054636729997583,
+   "cached": true,
+   "attempts": 1
+  },
+  "detail": {
+   "judge_score": 5,
+   "reason": "Covers both required points: judges are biased/error-prone, and validation against human or known labels with agreement metrics (e.g., correlation, Cohen\u0027s kappa) is fully described.",
+   "missing": [],
+   "errors": []
+  }
+ }
+}</pre></div></div></details>
+
+<p class="sub" style="margin-top:40px">Generated by evalh</p>
+</main></body></html>

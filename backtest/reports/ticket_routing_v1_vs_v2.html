@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ticket_routing router@v1 vs router@v2</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111315);--ink:light-dark(#15171a,#e9ebee);--mute:light-dark(#5d636b,#9aa1aa);--rule:light-dark(#e3e6ea,#2a2e33);--panel:light-dark(#f5f6f8,#181b1e);--up:light-dark(#0b7a3e,#4cc98a);--down:light-dark(#c62a1c,#ff6b5e);--acc:#ff4f00}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:auto;padding:28px max(4vw,16px) 60px}h1{font-size:30px;line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}h2{font-size:19px;margin:34px 0 10px}
+.sub{color:var(--mute)}.verdict{display:inline-block;padding:4px 10px;border-radius:6px;font-weight:600;margin:12px 0}
+.v-improved{background:color-mix(in srgb,var(--up) 18%,transparent);color:var(--up)}.v-regressed{background:color-mix(in srgb,var(--down) 18%,transparent);color:var(--down)}.v-other{background:var(--panel)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin:14px 0}.kpi{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-space:nowrap}.up{color:var(--up)}.down{color:var(--down)}
+details{border:1px solid var(--rule);border-radius:8px;margin:6px 0;background:var(--panel)}summary{cursor:pointer;padding:9px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tag{font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid var(--rule);color:var(--mute)}.k-regressed{color:var(--down);font-weight:600}.k-fixed{color:var(--up);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:0 12px 12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font:12.5px/1.45 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px;max-height:320px;overflow:auto}
+.bar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.cm td{text-align:center}.warn{background:color-mix(in srgb,var(--acc) 14%,transparent);padding:8px 12px;border-radius:6px}
+</style></head><body><main>
+
+
+
+<h1>ticket_routing: router@v1 → router@v2</h1>
+<div class="sub">openrouter/deepseek/deepseek-v4-flash → openrouter/deepseek/deepseek-v4-flash · 40 cases · golden set bab9d7687805</div>
+<div class="verdict v-other">Verdict: better (not significant)</div>
+
+<div class="kpis">
+<div class="kpi"><span>macro_f1 (classification)</span><b>100.0%</b><span class="up">▲ +7.8 pts</span> from 92.2%</div>
+<div class="kpi"><span>Case flips</span><b><span class="up">+3</span> / <span class="down">−0</span></b>McNemar p = 0.250</div>
+<div class="kpi"><span>Case scores up / down</span><b><span class="up">3</span> / <span class="down">0</span></b>sign test p = 0.250</div>
+<div class="kpi"><span>Mean score Δ (95% CI)</span><b>+0.075</b>[+0.000, +0.175]</div>
+<div class="kpi"><span>Latency p50</span><b>2.17 s</b><span class="down">▲ +0.386</span> s</div>
+<div class="kpi"><span>Model cost (run)</span><b>$0.0010</b><span class="down">▲ +0.000499</span></div>
+</div>
+<h2>Metrics</h2><div class="scroll"><table><tr><th>Scorer</th><th>Metric</th><th class="n">router@v1</th><th class="n">router@v2</th><th class="n">Δ</th></tr>
+<tr><td>classification</td><td>accuracy</td><td class="n">0.925</td><td class="n">1.000</td><td class="n"><span class="up">▲ +7.5 pts</span></td></tr><tr><td>classification</td><td>macro_precision</td><td class="n">0.931</td><td class="n">1.000</td><td class="n"><span class="up">▲ +6.9 pts</span></td></tr><tr><td>classification</td><td>macro_recall</td><td class="n">0.916</td><td class="n">1.000</td><td class="n"><span class="up">▲ +8.4 pts</span></td></tr><tr><td>classification</td><td>macro_f1 <b>(primary)</b></td><td class="n">0.922</td><td class="n">1.000</td><td class="n"><span class="up">▲ +7.8 pts</span></td></tr><tr><td>classification</td><td>class:billing</td><td class="n">0.889</td><td class="n">1.000</td><td class="n"><span class="up">▲ +11.1 pts</span></td></tr><tr><td>classification</td><td>class:technical</td><td class="n">0.952</td><td class="n">1.000</td><td class="n"><span class="up">▲ +4.8 pts</span></td></tr><tr><td>classification</td><td>class:account</td><td class="n">1.000</td><td class="n">1.000</td><td class="n"><span class="">· +0.0 pts</span></td></tr><tr><td>classification</td><td>class:sales</td><td class="n">0.857</td><td class="n">1.000</td><td class="n"><span class="up">▲ +14.3 pts</span></td></tr><tr><td>classification</td><td>class:other</td><td class="n">0.909</td><td class="n">1.000</td><td class="n"><span class="up">▲ +9.1 pts</span></td></tr><tr><td>exact_match</td><td>accuracy <b>(primary)</b></td><td class="n">0.925</td><td class="n">1.000</td><td class="n"><span class="up">▲ +7.5 pts</span></td></tr>
+</table></div>
+<h2>Operations</h2><div class="scroll"><table><tr><th>Measure</th><th class="n">Base</th><th class="n">Candidate</th><th class="n">Change</th></tr>
+<tr><td>latency_p50_s</td><td class="n">1.783</td><td class="n">2.169</td><td class="n">×1.22</td></tr><tr><td>latency_p95_s</td><td class="n">2.458</td><td class="n">3.784</td><td class="n">×1.54</td></tr><tr><td>latency_mean_s</td><td class="n">1.869</td><td class="n">2.249</td><td class="n">×1.20</td></tr><tr><td>cost_usd</td><td class="n">0.0005394</td><td class="n">0.001038</td><td class="n">×1.92</td></tr><tr><td>judge_cost_usd</td><td class="n">0</td><td class="n">0</td><td class="n">—</td></tr><tr><td>output_tokens</td><td class="n">2826</td><td class="n">2411</td><td class="n">×0.85</td></tr><tr><td>input_tokens</td><td class="n">1840</td><td class="n">9600</td><td class="n">×5.22</td></tr><tr><td>errors</td><td class="n">0</td><td class="n">0</td><td class="n">—</td></tr>
+</table></div>
+<h2>Case-by-case diff <span class="sub">(0 regressed, 3 fixed, 0 still failing, 37 unchanged pass)</span></h2>
+<details open><summary><b>t24</b><span class="k-fixed">fixed</span><span>0.00 → 1.00</span><span class="tag">ambiguous</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "The export feature has been broken for two weeks, I want a refund for this month."
+}</pre><b>Expected</b><pre>"billing"</pre></div>
+<div><b>router@v1</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 0.0,
+  "passed": false,
+  "detail": {
+   "got": "technical",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 0.0,
+  "passed": false,
+  "detail": {
+   "got": "technical",
+   "want": "billing"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details open><summary><b>t32</b><span class="k-fixed">fixed</span><span>0.00 → 1.00</span><span class="tag">ambiguous</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Our trial ends tomorrow, how do we convert to a paid annual plan?"
+}</pre><b>Expected</b><pre>"sales"</pre></div>
+<div><b>router@v1</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 0.0,
+  "passed": false,
+  "detail": {
+   "got": "billing",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 0.0,
+  "passed": false,
+  "detail": {
+   "got": "billing",
+   "want": "sales"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div></div></details><details open><summary><b>t40</b><span class="k-fixed">fixed</span><span>0.00 → 1.00</span><span class="tag">ambiguous</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "We are a reseller in Brazil, interested in a partnership agreement."
+}</pre><b>Expected</b><pre>"other"</pre></div>
+<div><b>router@v1</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 0.0,
+  "passed": false,
+  "detail": {
+   "got": "sales",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 0.0,
+  "passed": false,
+  "detail": {
+   "got": "sales",
+   "want": "other"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t01</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "I was charged twice for my March subscription. Please refund the duplicate."
+}</pre><b>Expected</b><pre>"billing"</pre></div>
+<div><b>router@v1</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t02</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Our invoice shows 45 seats but we only have 30 users. Can you correct it?"
+}</pre><b>Expected</b><pre>"billing"</pre></div>
+<div><b>router@v1</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t03</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "How do I change the credit card on file? The old one expired."
+}</pre><b>Expected</b><pre>"billing"</pre></div>
+<div><b>router@v1</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t04</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Can I get a VAT invoice with our company tax ID on it for last quarter?"
+}</pre><b>Expected</b><pre>"billing"</pre></div>
+<div><b>router@v1</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t05</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "The dashboard throws a 500 error whenever I filter by date range."
+}</pre><b>Expected</b><pre>"technical"</pre></div>
+<div><b>router@v1</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t06</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Webhook deliveries to our endpoint started failing with timeouts yesterday at 14:00 UTC."
+}</pre><b>Expected</b><pre>"technical"</pre></div>
+<div><b>router@v1</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t07</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "The CSV export cuts off at 10,000 rows. Is that a bug?"
+}</pre><b>Expected</b><pre>"technical"</pre></div>
+<div><b>router@v1</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t08</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Your Salesforce integration isn\u0027t syncing new contacts since the update."
+}</pre><b>Expected</b><pre>"technical"</pre></div>
+<div><b>router@v1</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t09</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Pages take 20+ seconds to load from our Frankfurt office, fine from home."
+}</pre><b>Expected</b><pre>"technical"</pre></div>
+<div><b>router@v1</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t10</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "I forgot my password and the reset email never arrives."
+}</pre><b>Expected</b><pre>"account"</pre></div>
+<div><b>router@v1</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t11</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Please remove john.doe@acme.com from our workspace, he left the company."
+}</pre><b>Expected</b><pre>"account"</pre></div>
+<div><b>router@v1</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t12</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "I lost my phone and can\u0027t get past two-factor authentication."
+}</pre><b>Expected</b><pre>"account"</pre></div>
+<div><b>router@v1</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t13</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "How do I transfer workspace ownership to my colleague?"
+}</pre><b>Expected</b><pre>"account"</pre></div>
+<div><b>router@v1</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t14</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "We want to delete our account and all associated data under GDPR."
+}</pre><b>Expected</b><pre>"account"</pre></div>
+<div><b>router@v1</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t15</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "We\u0027re evaluating you against two competitors. Can we get a demo next week?"
+}</pre><b>Expected</b><pre>"sales"</pre></div>
+<div><b>router@v1</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t16</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "What would Enterprise cost for about 400 users with SSO?"
+}</pre><b>Expected</b><pre>"sales"</pre></div>
+<div><b>router@v1</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t17</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Do you offer nonprofit discounts? We\u0027re a registered charity looking to sign up."
+}</pre><b>Expected</b><pre>"sales"</pre></div>
+<div><b>router@v1</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t18</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "We\u0027d like to add the analytics add-on to our plan. Who do I talk to?"
+}</pre><b>Expected</b><pre>"sales"</pre></div>
+<div><b>router@v1</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t19</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Love the new design! The dark mode is great."
+}</pre><b>Expected</b><pre>"other"</pre></div>
+<div><b>router@v1</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t20</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "We run a podcast for ops leaders and would love to interview your CEO."
+}</pre><b>Expected</b><pre>"other"</pre></div>
+<div><b>router@v1</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t21</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span><span class="tag">spam</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Congratulations, you have been selected for a $500 gift card, click here."
+}</pre><b>Expected</b><pre>"other"</pre></div>
+<div><b>router@v1</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t22</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Are you hiring backend engineers in Lisbon?"
+}</pre><b>Expected</b><pre>"other"</pre></div>
+<div><b>router@v1</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t23</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">ambiguous</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "I was charged for an upgrade to Pro that I never asked for."
+}</pre><b>Expected</b><pre>"billing"</pre></div>
+<div><b>router@v1</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t25</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">ambiguous</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Our API calls return 401 since I rotated the key this morning."
+}</pre><b>Expected</b><pre>"technical"</pre></div>
+<div><b>router@v1</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t26</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">ambiguous</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Can\u0027t log in through Okta SSO, it says SAML assertion invalid."
+}</pre><b>Expected</b><pre>"technical"</pre></div>
+<div><b>router@v1</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t27</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">ambiguous</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "We need 20 more seats before Monday\u0027s onboarding. Can you send a quote?"
+}</pre><b>Expected</b><pre>"sales"</pre></div>
+<div><b>router@v1</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t28</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">ambiguous</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "How do I add a new user? I\u0027m the admin and the invite button is greyed out."
+}</pre><b>Expected</b><pre>"account"</pre></div>
+<div><b>router@v1</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t29</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">ambiguous</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Is there a cheaper plan? Paying for Pro but only using basic features. Want to downgrade."
+}</pre><b>Expected</b><pre>"billing"</pre></div>
+<div><b>router@v1</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t30</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">ambiguous</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "The mobile app crashes when I open it after updating my payment details."
+}</pre><b>Expected</b><pre>"technical"</pre></div>
+<div><b>router@v1</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t31</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">ambiguous</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Does your product support SOC 2? Our procurement team needs the report before we buy."
+}</pre><b>Expected</b><pre>"sales"</pre></div>
+<div><b>router@v1</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t33</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">noisy</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "my acount got locked after too many atempts pls help asap!!!"
+}</pre><b>Expected</b><pre>"account"</pre></div>
+<div><b>router@v1</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t34</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">noisy</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "refund??? i cancelled in jan"
+}</pre><b>Expected</b><pre>"billing"</pre></div>
+<div><b>router@v1</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t35</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">noisy</span><span class="tag">non-english</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Bonjour, la synchronisation avec Google Agenda ne fonctionne plus depuis hier."
+}</pre><b>Expected</b><pre>"technical"</pre></div>
+<div><b>router@v1</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t36</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">noisy</span><span class="tag">non-english</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Hola, necesito una factura con los datos fiscales de mi empresa."
+}</pre><b>Expected</b><pre>"billing"</pre></div>
+<div><b>router@v1</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t37</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">noisy</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "RE: RE: FW: see below — still no access for the new hire, ticket #4412"
+}</pre><b>Expected</b><pre>"account"</pre></div>
+<div><b>router@v1</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t38</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">noisy</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "500"
+}</pre><b>Expected</b><pre>"technical"</pre></div>
+<div><b>router@v1</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details ><summary><b>t39</b><span class="k-both_pass">both pass</span><span>1.00 → 1.00</span><span class="tag">clear</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Just wanted to say your support agent Maria was super helpful last week."
+}</pre><b>Expected</b><pre>"other"</pre></div>
+<div><b>router@v1</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div>
+<div><b>router@v2</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div></div></details>
+
+<p class="sub" style="margin-top:40px">Generated by evalh</p>
+</main></body></html>

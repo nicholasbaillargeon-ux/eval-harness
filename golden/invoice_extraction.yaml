@@ -1,0 +1,391 @@
+name: invoice_extraction
+task: extraction
+description: 'Pull six fields from messy invoices, receipts and credit notes: vendor, invoice_number, invoice_date and due_date
+  (ISO), total (number, the amount payable after tax/discounts, negative for credit notes) and currency (ISO 4217). Fields
+  absent from the document must be null; a due date given as net terms is derived from the invoice date.'
+scorers:
+- type: field_accuracy
+  fields:
+    vendor: fuzzy
+    invoice_number: code
+    invoice_date: date
+    due_date: date
+    total:
+      kind: number
+      tol: 0.01
+    currency: code
+cases:
+- id: inv-01
+  input:
+    text: |-
+      ACME Office Supply Co.
+      Invoice #INV-20931
+      Date: March 4, 2026
+      Bill to: Northwind Traders
+      Subtotal $1,180.00
+      Sales tax (8%) $94.40
+      TOTAL DUE $1,274.40
+      Payment due within 30 days (by April 3, 2026)
+  expected:
+    vendor: ACME Office Supply Co.
+    invoice_number: INV-20931
+    invoice_date: '2026-03-04'
+    due_date: '2026-04-03'
+    total: 1274.4
+    currency: USD
+  tags:
+  - clean
+  - tax-lines
+- id: inv-02
+  input:
+    text: |-
+      Müller Bürotechnik GmbH · Rechnung Nr. 2026-0412
+      Rechnungsdatum: 12.02.2026
+      Zahlbar bis: 26.02.2026
+      Netto 2.500,00 €
+      MwSt. 19% 475,00 €
+      Gesamtbetrag 2.975,00 €
+  expected:
+    vendor: Müller Bürotechnik GmbH
+    invoice_number: 2026-0412
+    invoice_date: '2026-02-12'
+    due_date: '2026-02-26'
+    total: 2975.0
+    currency: EUR
+  tags:
+  - eu-format
+  - non-english
+- id: inv-03
+  input:
+    text: |-
+      From: Bright Pixel Studio Ltd
+      Invoice BP-118
+      Issued 7 January 2026
+      Website redesign, phase 2 .......... £4,800.00
+      VAT 20% ........................... £960.00
+      Amount payable: £5,760.00
+      Terms: payment on receipt
+  expected:
+    vendor: Bright Pixel Studio Ltd
+    invoice_number: BP-118
+    invoice_date: '2026-01-07'
+    due_date: null
+    total: 5760.0
+    currency: GBP
+  tags:
+  - no-due-date
+- id: inv-04
+  input:
+    text: |-
+      CLOUDHOST INC. — monthly statement
+      Invoice number: CH-99-004417  |  Invoice date: 2026/05/01  |  Due: 2026/05/15
+      Compute 312.50  Storage 41.10  Egress 18.40
+      Credits applied -50.00
+      Total (USD) 322.00
+  expected:
+    vendor: CloudHost Inc.
+    invoice_number: CH-99-004417
+    invoice_date: '2026-05-01'
+    due_date: '2026-05-15'
+    total: 322.0
+    currency: USD
+  tags:
+  - credits
+- id: inv-05
+  input:
+    text: |-
+      Tanaka Precision Parts K.K.
+      請求書 Invoice No. TP-5521
+      Date: 2026-06-18
+      Total amount ¥1,240,000 (tax incl.)
+      Due date: 2026-07-31
+  expected:
+    vendor: Tanaka Precision Parts K.K.
+    invoice_number: TP-5521
+    invoice_date: '2026-06-18'
+    due_date: '2026-07-31'
+    total: 1240000
+    currency: JPY
+  tags:
+  - non-latin
+  - large-number
+- id: inv-06
+  input:
+    text: |-
+      CREDIT NOTE CN-0087
+      Greenleaf Catering
+      Date: Sep 9, 2026
+      Refund for cancelled event booking: -$640.00
+      This credit note offsets invoice GL-2201.
+  expected:
+    vendor: Greenleaf Catering
+    invoice_number: CN-0087
+    invoice_date: '2026-09-09'
+    due_date: null
+    total: -640.0
+    currency: USD
+  tags:
+  - credit-note
+  - distractor-id
+- id: inv-07
+  input:
+    text: |-
+      Alpine Consulting SA, Genève
+      Facture n° AC/2026/031
+      Date : 03.03.2026
+      Honoraires: CHF 12'400.00
+      TVA 8.1%: CHF 1'004.40
+      Total TTC: CHF 13'404.40
+      Échéance: 02.04.2026
+  expected:
+    vendor: Alpine Consulting SA
+    invoice_number: AC/2026/031
+    invoice_date: '2026-03-03'
+    due_date: '2026-04-02'
+    total: 13404.4
+    currency: CHF
+  tags:
+  - non-english
+  - swiss-format
+- id: inv-08
+  input:
+    text: |-
+      Thanks for your order from Paper & Ink!
+      Order 55102 — receipt / invoice
+      Placed on 11/20/2026
+      3 x Notebook A5   $36.00
+      Shipping          $6.95
+      Total charged     $42.95 to Visa ending 4421
+  expected:
+    vendor: Paper & Ink
+    invoice_number: '55102'
+    invoice_date: '2026-11-20'
+    due_date: null
+    total: 42.95
+    currency: USD
+  tags:
+  - receipt
+  - us-date
+- id: inv-09
+  input:
+    text: |-
+      RIVERSIDE PLUMBING
+      Invoice 7781    Date 2 Oct 2026
+      Labour 4h @ 95 = 380
+      Parts 212.60
+      Total 592.60 AUD
+      Please pay within 14 days (by 16 Oct 2026). BSB 062-000 Acct 1234 5678
+  expected:
+    vendor: Riverside Plumbing
+    invoice_number: '7781'
+    invoice_date: '2026-10-02'
+    due_date: '2026-10-16'
+    total: 592.6
+    currency: AUD
+  tags:
+  - distractor-numbers
+- id: inv-10
+  input:
+    text: |-
+      Invoice
+      Seller: Nordlys Design AS, Oslo
+      No.: ND-2026-77
+      Invoice date: 2026-08-14
+      Due date: 2026-09-13
+      Amount excl. VAT: NOK 18 000,00
+      VAT 25 %: NOK 4 500,00
+      Amount due: NOK 22 500,00
+  expected:
+    vendor: Nordlys Design AS
+    invoice_number: ND-2026-77
+    invoice_date: '2026-08-14'
+    due_date: '2026-09-13'
+    total: 22500.0
+    currency: NOK
+  tags:
+  - space-thousands
+- id: inv-11
+  input:
+    text: |-
+      Hi Sam, attached is invoice 3391 for the October retainer ($3,000) plus the extra workshop day ($1,200). Total $4,200, dated Oct 31 2026, due Nov 30 2026.
+      Best, Priya — Kestrel Strategy LLC
+  expected:
+    vendor: Kestrel Strategy LLC
+    invoice_number: '3391'
+    invoice_date: '2026-10-31'
+    due_date: '2026-11-30'
+    total: 4200.0
+    currency: USD
+  tags:
+  - email-prose
+- id: inv-12
+  input:
+    text: |-
+      DataPipe Analytics, Inc.
+      INVOICE
+      Invoice #: DPA-000912
+      Invoice Date: 01/02/2026
+      Due Date: 02/01/2026
+      Annual platform license ..... 24,000.00
+      Discount (10%) .............. -2,400.00
+      Balance Due (USD) .......... 21,600.00
+  expected:
+    vendor: DataPipe Analytics, Inc.
+    invoice_number: DPA-000912
+    invoice_date: '2026-01-02'
+    due_date: '2026-02-01'
+    total: 21600.0
+    currency: USD
+  tags:
+  - us-date
+  - discount
+- id: inv-13
+  input:
+    text: |-
+      FATTURA N. 45/2026 del 15/04/2026
+      Fornitore: Officine Rossi S.r.l.
+      Imponibile € 8.200,00 IVA 22% € 1.804,00
+      Totale documento € 10.004,00
+      Scadenza pagamento: 15/05/2026
+  expected:
+    vendor: Officine Rossi S.r.l.
+    invoice_number: 45/2026
+    invoice_date: '2026-04-15'
+    due_date: '2026-05-15'
+    total: 10004.0
+    currency: EUR
+  tags:
+  - non-english
+  - eu-format
+- id: inv-14
+  input:
+    text: |-
+      Maple Leaf Logistics
+      Invoice ML-3304 | 2026-07-07
+      Freight Toronto→Montréal  C$1,850.00
+      Fuel surcharge            C$148.00
+      HST 13%                   C$259.74
+      Total                     C$2,257.74
+      Net 45
+  expected:
+    vendor: Maple Leaf Logistics
+    invoice_number: ML-3304
+    invoice_date: '2026-07-07'
+    due_date: '2026-08-21'
+    total: 2257.74
+    currency: CAD
+  tags:
+  - net-terms
+  - derived-date
+- id: inv-15
+  input:
+    text: |-
+      INVOICE — Sunrise Bakery Wholesale
+      #SB/12/2026-118
+      Date: December 1st, 2026
+      Payment due: December 15th, 2026
+      Croissants 400 @ 0.85
+      Sourdough 120 @ 3.20
+      Grand total: USD 724.00
+  expected:
+    vendor: Sunrise Bakery Wholesale
+    invoice_number: SB/12/2026-118
+    invoice_date: '2026-12-01'
+    due_date: '2026-12-15'
+    total: 724.0
+    currency: USD
+  tags:
+  - ordinal-dates
+- id: inv-16
+  input:
+    text: |-
+      Quote Q-2209 (NOT AN INVOICE)
+      Harbor Electric
+      Prepared: 2026-05-20
+      Estimated total: $8,450.00
+      Valid for 30 days
+      ---
+      Invoice HE-6610, issued 2026-06-02, for the work above. Amount due $8,450.00 by 2026-07-02.
+  expected:
+    vendor: Harbor Electric
+    invoice_number: HE-6610
+    invoice_date: '2026-06-02'
+    due_date: '2026-07-02'
+    total: 8450.0
+    currency: USD
+  tags:
+  - distractor-id
+  - quote-vs-invoice
+- id: inv-17
+  input:
+    text: |-
+      Atlas Translation Services
+      Invoice AT-1201
+      Date: 2026-03-30
+      Amount: 1,150.00
+      Thank you for your business.
+  expected:
+    vendor: Atlas Translation Services
+    invoice_number: AT-1201
+    invoice_date: '2026-03-30'
+    due_date: null
+    total: 1150.0
+    currency: null
+  tags:
+  - missing-currency
+- id: inv-18
+  input:
+    text: |-
+      Vendor: Copperline Telecom
+      Account 88-1932-07   Statement/Invoice No. CT-2026-0930
+      Billing period Sep 1–Sep 30, 2026; invoice date Oct 3, 2026
+      Previous balance $0.00
+      New charges $189.99
+      Amount due Oct 24, 2026: $189.99
+  expected:
+    vendor: Copperline Telecom
+    invoice_number: CT-2026-0930
+    invoice_date: '2026-10-03'
+    due_date: '2026-10-24'
+    total: 189.99
+    currency: USD
+  tags:
+  - distractor-id
+  - period-dates
+- id: inv-19
+  input:
+    text: |-
+      inv no 0042 / date 5 May 2026 / from: J. Okafor Photography / to: Lumen Events
+      wedding shoot 2,000; travel 150; prints 85
+      total 2,235 GBP, due on receipt
+  expected:
+    vendor: J. Okafor Photography
+    invoice_number: '0042'
+    invoice_date: '2026-05-05'
+    due_date: null
+    total: 2235.0
+    currency: GBP
+  tags:
+  - terse
+- id: inv-20
+  input:
+    text: |-
+      Polar Peak Outfitters
+      Invoice PPO-7710
+      Invoice Date: February 28, 2026
+      Ship to: Basecamp Rentals
+      Total before tax: $3,400.00
+      GST 5%: $170.00
+      PST 7%: $238.00
+      Invoice total: CAD 3,808.00
+      Due: March 30, 2026
+  expected:
+    vendor: Polar Peak Outfitters
+    invoice_number: PPO-7710
+    invoice_date: '2026-02-28'
+    due_date: '2026-03-30'
+    total: 3808.0
+    currency: CAD
+  tags:
+  - tax-lines
+  - dollar-ambiguity

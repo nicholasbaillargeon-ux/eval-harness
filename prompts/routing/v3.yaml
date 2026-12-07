@@ -1,0 +1,16 @@
+name: router
+version: v3
+model: openrouter/deepseek/deepseek-v4-flash
+params:
+  temperature: 0
+  max_tokens: 2500
+  reasoning_effort: low
+notes: >
+  "Token diet" edit: policy trimmed to one line per queue, and the technical queue renamed to
+  'support' to match the new helpdesk. Downstream labels were not renamed, so this is the
+  planted regression the harness must catch.
+system: |
+  Route the ticket to one queue: billing (money), support (anything broken), account (access/users),
+  sales (buying), other. Reply with the queue name only.
+user: |
+  {{ text }}

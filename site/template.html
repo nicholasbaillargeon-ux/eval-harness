@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>evalh Evaluation Harness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a tool's homepage that doubles as its own test report; precise, dense, calm
+   IDEA an atlas plate of prompt versions: every suite is a strip on one shared accuracy axis
+   PICTURE three strips, version dots joined by arrows, noise band shaded, second model as a ring
+   COLOUR deep sea #0a2540 ground in both themes, sky #8fd3ff for gains, white ink, signal pink #ff5c8a for regressions
+   TYPE Hanken Grotesk 300 very large for titles and figures, Hanken Grotesk text, JetBrains Mono for terminal and files
+   LAYOUT laptop: title + figures across the top, plate full width beneath; phone: title, plate, figures stacked */
+:root{color-scheme:dark;--bg:#0a2540;--deep:#071b30;--panel:#0f2d4d;--panel2:#123558;--rule:#21466e;--ink:#ffffff;--mute:#a9c1da;--sky:#8fd3ff;--pink:#ff5c8a;--ok:#7be0b4}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.deep{background:var(--deep)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--deep) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+nav b{font-weight:700;font-size:18px;margin-right:auto;display:flex;gap:8px;align-items:center}
+nav a{color:var(--mute);text-decoration:none;font-size:14px;padding:8px 0}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+h1{font-weight:300;font-size:clamp(36px,5.4vw,60px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:18ch}
+h2{font-weight:300;font-size:clamp(30px,3.6vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:19px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:18px;color:var(--mute);max-width:62ch}
+.mute{color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:28px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.fg{background:var(--bg);padding:12px 14px}
+.fg b{display:block;font-weight:300;font-size:clamp(26px,3vw,36px);line-height:1.1;white-space:nowrap}
+.fg span{font-size:13px;color:var(--mute)}
+.plate{background:var(--deep);border:1px solid var(--rule);border-radius:12px;padding:8px 4px 4px}
+.fig{position:relative;min-height:420px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Hanken Grotesk",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--deep);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);padding:6px 14px 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.term{background:#04111f;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.term header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--mute)}
+.term header .sp{margin-left:auto}
+pre,code{font-family:"JetBrains Mono",ui-monospace,monospace}
+pre{margin:0;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.55;color:#dbe8f5}
+code{font-size:.9em;overflow-wrap:anywhere;background:var(--panel2);padding:1px 5px;border-radius:4px}
+.up{color:var(--sky)}.down{color:var(--pink)}.okc{color:var(--ok)}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid var(--rule);border-radius:8px;min-height:44px;padding:8px 14px}
+button{cursor:pointer}button:hover{border-color:var(--sky)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.copy{min-height:32px;padding:3px 10px;font-size:13px}
+.flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;counter-reset:s}
+.st{position:relative;padding:16px 14px 14px;border-top:3px solid var(--sky);background:var(--panel)}
+.st+.st{border-left:1px solid var(--rule)}
+.st h3{font-size:16px}
+.st p{font-size:14px;color:var(--mute);margin:0}
+.st code{font-size:12px}
+.checks{display:grid;gap:10px}
+.chk{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:start;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.badge{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px}
+.b-ok{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.b-bad{background:color-mix(in srgb,var(--pink) 22%,transparent);color:var(--pink)}
+.chk .res{text-align:right;white-space:nowrap;font-size:14px;color:var(--mute)}
+.chk .res b{display:block;font-weight:300;font-size:26px;color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.track{height:12px;background:var(--panel2);border-radius:6px;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--sky);border-radius:6px}
+.track i.b{background:color-mix(in srgb,var(--mute) 55%,transparent)}
+.track i.p{background:var(--pink)}
+.cm td{text-align:center;font-variant-numeric:tabular-nums;font-size:14px;padding:7px 4px}
+.cm th{font-size:12px;padding:6px 4px;text-align:center;white-space:nowrap}
+.diff{border:1px solid var(--rule);border-radius:10px;margin:8px 0;background:var(--panel)}
+.diff summary{cursor:pointer;padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;min-height:44px}
+.diff .body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 14px 14px}
+.diff pre{background:#04111f;border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+.pill{font-size:12px;padding:2px 9px;border-radius:20px;border:1px solid var(--rule);color:var(--mute);white-space:nowrap}
+.pill.fx{color:var(--sky);border-color:color-mix(in srgb,var(--sky) 50%,transparent)}
+.pill.rg{color:var(--pink);border-color:color-mix(in srgb,var(--pink) 50%,transparent)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tabs button[aria-pressed=true]{background:var(--sky);color:#04111f;border-color:var(--sky);font-weight:600}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#04111f}
+iframe{width:100%;height:640px;border:1px solid var(--rule);border-radius:10px;background:#fff}
+.tests{columns:2;column-gap:28px;font-size:14px}
+.tests div{break-inside:avoid;margin-bottom:14px}
+.tests li{list-style:none;padding:2px 0;font-family:"JetBrains Mono",monospace;font-size:12.5px;overflow-wrap:anywhere}
+.tests ul{padding:0;margin:4px 0}
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:1000px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.st+.st{border-left:0}.flow .st{border-left:1px solid var(--rule)}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}.diff .body{grid-template-columns:minmax(0,1fr)}.tests{columns:1}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.grid4,.flow{grid-template-columns:minmax(0,1fr)}nav a{font-size:13px}.chk{grid-template-columns:36px minmax(0,1fr)}.chk .res{grid-column:2;text-align:left}.badge{width:36px;height:36px;font-size:16px}.row{grid-template-columns:6.5em minmax(0,1fr) 3.8em}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}.fig{min-height:380px}iframe{height:520px}}
+@media(prefers-reduced-motion:no-preference){.arrowpath{stroke-dasharray:6 6;animation:flow 1.4s linear infinite}}
+@keyframes flow{to{stroke-dashoffset:-12}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<nav><div class="wrap"><b><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" rx="5" fill="none" stroke="#8fd3ff" stroke-width="2"/><path d="M5 15l4-4 3 3 5-6" fill="none" stroke="#ff5c8a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>evalh</b>
+<a href="#results">Results</a><a href="#command">One command</a><a href="#how">How it works</a><a href="#scorers">Scorers</a><a href="#backtests">Backtests</a><a href="#golden">Golden sets</a><a href="#reports">Reports</a><a href="#start">Quickstart</a></div></nav>
+
+<header class="band" id="results"><div class="wrap">
+<div class="hero">
+<div><h1 id="title">Every prompt change, scored against known answers before it ships</h1>
+<p class="lede" id="lede" style="margin-top:16px">evalh runs a prompt or model against a golden set, scores it four ways, tracks latency and cost, and tells you whether a change helped or hurt, and whether the difference is real or noise.</p></div>
+<div class="figs" id="figs"></div>
+</div>
+<div class="plate"><div class="fig" id="plate"><svg id="plateSvg" role="img" aria-label="Headline metric of each prompt version on each golden set"></svg></div>
+<div class="legend"><span><i style="background:var(--sky)"></i>gain from the previous version</span><span><i style="background:var(--pink)"></i>regression</span><span><i style="border:2px solid var(--ink);background:transparent"></i>same prompt on Qwen 3.8 27B (local)</span><span><i style="background:color-mix(in srgb,var(--sky) 30%,transparent);border-radius:2px"></i>run-to-run noise of the current version</span></div></div>
+<p class="note" id="stamp" style="margin-top:10px"></p>
+</div></header>
+
+<section class="band deep" id="command"><div class="wrap grid2" style="align-items:center">
+<div><h2>One command catches a regression and fails the build</h2>
+<p>A teammate trimmed the routing prompt to save tokens and renamed the <code>technical</code> queue to <code>support</code>. Every word reads fine. The harness ran both versions on the same 40 tickets, found each broken case and exited with code 1.</p>
+<p class="mute">Exit 0: no significant regression. Exit 1: the gate failed. Exit 2: bad input. Add <code>--max-drop 0.02</code> to fail on any headline drop over 2 points, significant or not.</p>
+<div id="cmdFacts" class="figs" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px"></div></div>
+<div class="term"><header><span>terminal</span><span class="sp" id="exitTag"></span><button class="copy" data-copy="cmdText">Copy command</button></header><pre id="termOut"></pre></div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+<h2>Seven parts, each replaceable</h2>
+<p class="lede">Golden sets and prompts are plain files under version control. Runs are JSON records, so any two can be compared later, including across models.</p>
+<div class="flow" style="margin-top:22px">
+<div class="st"><h3>Golden set</h3><p>Cases with known answers, tags and scorer config, in YAML or JSONL. Fingerprinted, so an edited set is flagged.</p></div>
+<div class="st"><h3>Prompt version</h3><p>Model, params, Jinja templates, text or JSON output. <code>prompts/routing/v2.yaml</code></p></div>
+<div class="st"><h3>Provider</h3><p>Any OpenAI-compatible endpoint. Retries, disk cache, tokens, latency, gateway-reported cost.</p></div>
+<div class="st"><h3>Scorers</h3><p>Exact match, field accuracy, precision/recall, LLM judge. One primary metric each.</p></div>
+<div class="st"><h3>Run record</h3><p>Per-case output, scores, latency, cost; p50/p95 and totals. <code>runs/*.json</code></p></div>
+<div class="st"><h3>Compare</h3><p>Metric deltas, case flips, paired bootstrap CI, exact McNemar test, verdict.</p></div>
+<div class="st"><h3>Report and gate</h3><p>Self-contained HTML diff; exit code for CI.</p></div>
+</div>
+<div class="grid3" style="margin-top:28px">
+<div class="card"><h3>Why the verdict needs statistics</h3><p class="mute" style="margin:0">With 40 cases, one case is 2.5 points. The harness only says <b>improved</b> or <b>regressed</b> when an exact sign test on which cases went up and which went down gives p &lt; 0.05 (McNemar's test, for pass/fail scores). The bootstrap interval sizes the change but does not decide it: with every changed case moving one way it excludes zero on as few as 4 of 20 cases. Anything smaller is reported as better or worse, not significant. A case the provider or the judge failed on is left out and counted, never scored as a fail; past 10% unscored the verdict is <b>inconclusive</b> and the gate fails.</p></div>
+<div class="card"><h3>Why responses are cached</h3><p class="mute" style="margin:0">Completions are cached on disk by model, messages and params. Re-running an unchanged baseline costs nothing and gives the same answers, so a diff shows the prompt change, not sampling luck. <code>--no-cache</code> re-samples.</p></div>
+<div class="card"><h3>Why cost comes from the gateway</h3><p class="mute" style="margin:0">Cost is read from the proxy's <code>x-litellm-response-cost</code> header, then <code>usage.cost</code>, then a local price table. Reasoning tokens are counted, since they are billed and add latency.</p></div>
+</div>
+</div></section>
+
+<section class="band deep" id="scorers"><div class="wrap">
+<h2>Four scorers, measured on live runs</h2>
+<p class="lede">Each panel shows the scorer working on a real run from the backtest below, with DeepSeek V4 Flash as the model under test.</p>
+<div class="grid2" style="margin-top:22px">
+<div class="card"><h3>Precision and recall for classification</h3><p class="mute" id="clsNote"></p><div class="scroll"><table class="cm" id="cm"></table></div><div class="scroll" style="margin-top:12px"><table id="pcls"></table></div></div>
+<div class="card"><h3>Field-by-field accuracy for extraction</h3><p class="mute" id="fldNote"></p><div class="rows" id="fields"></div>
+<p class="note" style="margin-top:12px">Normalisers per field: <code>number</code> parses 2.975,00 € and CHF 12'400.00; <code>date</code> reads ISO, US, European and ordinal dates; <code>fuzzy</code> forgives punctuation and accents; <code>code</code> ignores case. Missing must be null on both sides.</p></div>
+<div class="card"><h3>Exact match</h3><p class="mute">Normalised string equality: case, whitespace, surrounding quotes and full stops are ignored, and a list of accepted answers is allowed. It runs next to the classifier on the routing set, so a model that answers "Billing." still passes, but "billing issue" fails both.</p><div id="emNote"></div></div>
+<div class="card"><h3>An LLM judge with a rubric</h3><p class="mute" id="judgeNote"></p><div class="rows" id="judgeDist"></div></div>
+</div></div></section>
+
+<section class="band" id="backtests"><div class="wrap">
+<h2 id="btTitle">Seven backtests, run against live models</h2>
+<p class="lede">Each one checks that the harness can be trusted, before trusting what it says about a prompt.</p>
+<div class="checks" id="checks" style="margin-top:20px"></div>
+
+<h3 style="margin-top:40px;font-size:24px;font-weight:300">Prompt history, case by case</h3>
+<p class="mute">Each step compares one version with the next on the same cases. Fixed cases are those the new version passes and the old one failed; regressed cases are the reverse.</p>
+<div class="tabs" id="stepTabs" role="group" aria-label="Choose a version step"></div>
+<div id="stepBody"></div>
+
+<div class="grid2" style="margin-top:40px">
+<div><h3 style="font-size:24px;font-weight:300">Same prompt, second model</h3><p class="mute">Prompt v2 on DeepSeek V4 Flash through OpenRouter and on Qwen 3.8 27B served on the local GB10 box.</p><div class="scroll"><table class="stack" id="models"></table></div></div>
+<div><h3 style="font-size:24px;font-weight:300">Noise floor</h3><p class="mute">The same v2 prompt, re-sampled with the cache off. Each square is one run. The harness must not call these differences significant.</p><div id="noise" class="rows" style="gap:16px"></div></div>
+</div>
+
+<h3 style="margin-top:40px;font-size:24px;font-weight:300">Judge calibration</h3>
+<p class="mute" id="calNote"></p>
+<div class="grid3" id="cal"></div>
+</div></section>
+
+<section class="band deep" id="golden"><div class="wrap">
+<h2>Golden sets</h2>
+<p class="lede" id="goldNote"></p>
+<div class="tabs" id="suiteTabs" role="group" aria-label="Choose a golden set"></div>
+<p class="mute" id="suiteDesc"></p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><label for="q" class="mute" style="align-self:center">Search</label><input id="q" type="search" placeholder="text, id or tag" style="flex:1 1 220px"><select id="tagSel" aria-label="Filter by tag"></select></div>
+<div class="scroll"><table class="stack" id="cases"></table></div>
+<p class="note" id="caseCount"></p>
+</div></section>
+
+<section class="band" id="reports"><div class="wrap">
+<h2>Reports the harness wrote</h2>
+<p class="lede">These are the HTML files <code>evalh</code> produced during the backtest, unedited. Pick one to read it here.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0"><label for="repSel" class="mute" style="align-self:center">Report</label><select id="repSel" style="flex:1 1 300px"></select><a id="repOpen" href="#" target="_blank" rel="noopener" style="align-self:center">Open on its own</a></div>
+<iframe id="repFrame" title="Generated evaluation report" loading="lazy"></iframe>
+</div></section>
+
+<section class="band deep" id="start"><div class="wrap">
+<h2>Quickstart</h2>
+<div class="grid2" style="margin-top:18px">
+<div class="term"><header><span>install and run</span><button class="copy sp" data-copy="qs1">Copy</button></header><pre id="qs1">cd eval-harness
+uv venv --python 3.14 &amp;&amp; uv pip install --python .venv -e '.[dev]'
+echo 'EVALH_BASE_URL=https://your-litellm/v1' &gt; .env
+echo 'EVALH_API_KEY=sk-...' &gt;&gt; .env
+
+.venv/bin/evalh validate golden/*.yaml
+.venv/bin/evalh ab golden/ticket_routing.yaml \
+    prompts/routing/v1.yaml prompts/routing/v2.yaml --html ab.html
+.venv/bin/evalh run golden/invoice_extraction.yaml \
+    prompts/extraction/v2.yaml --model qwen3.8-27b
+.venv/bin/evalh history ticket_routing
+.venv/bin/pytest -q
+.venv/bin/python scripts/backtest.py</pre></div>
+<div class="term"><header><span>golden/my_suite.yaml</span><button class="copy sp" data-copy="qs2">Copy</button></header><pre id="qs2">name: my_suite
+task: extraction
+cases_file: my_suite.jsonl     # or inline under cases:
+scorers:
+  - type: field_accuracy
+    fields:
+      vendor: fuzzy
+      total: {kind: number, tol: 0.01}
+      invoice_date: date
+      currency: code
+  # - type: classification   labels: [a, b, c]
+  # - type: exact_match
+  # - type: llm_judge   model: ...   rubric: ...   pass_threshold: 4
+
+# my_suite.jsonl, one case per line:
+# {"id": "inv-01", "input": {"text": "..."},
+#  "expected": {"vendor": "ACME", "total": 1274.4, ...},
+#  "tags": ["eu-format"]}</pre></div>
+<div class="term"><header><span>prompts/my_task/v2.yaml</span><button class="copy sp" data-copy="qs3">Copy</button></header><pre id="qs3">name: extractor
+version: v2
+model: openrouter/deepseek/deepseek-v4-flash
+params: {temperature: 0, max_tokens: 2500, reasoning_effort: low}
+output: json
+notes: what changed and why
+system: |
+  Return only a JSON object with keys ...
+user: |
+  {{ text }}</pre></div>
+<div class="term"><header><span>CI step</span><button class="copy sp" data-copy="qs4">Copy</button></header><pre id="qs4"># fails the job on a significant regression
+# or on any headline drop over 2 points
+evalh ab golden/ticket_routing.yaml \
+  prompts/routing/main.yaml prompts/routing/pr.yaml \
+  --max-drop 0.02 --html eval-report.html</pre>
+<div style="padding:4px 16px 16px"><h3 style="margin-top:10px">Tests in the repo</h3><div class="tests" id="tests"></div></div></div>
+</div></div></section>
+
+<footer class="band"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between">
+<span>evalh 0.1 · source in <code>~/eval-harness</code> · Python 3.14, httpx, PyYAML, Jinja2</span>
+<span id="foot"></span></div></footer>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const S = D.summary;
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc = (v, d=1) => (v*100).toFixed(d) + '%';
+const usd = v => '$' + (v < 0.01 ? v.toFixed(4) : v.toFixed(2));
+const NAMES = {ticket_routing:'Ticket routing', invoice_extraction:'Invoice extraction', finance_qa:'Finance Q&A'};
+const MET = {macro_f1:'macro F1', field_accuracy:'field accuracy', pass_rate:'judge pass rate'};
+const suites = Object.keys(S.history);
+const H = k => S.history[k].runs;
+
+/* ---------- hero figures */
+const nCases = Object.values(S.suites).reduce((a,s)=>a+s.n,0);
+const planted = S.planted, J = S.judge;
+const fp = Object.values(S.noise).reduce((a,n)=>a+n.false_positives,0);
+const nNoise = Object.values(S.noise).reduce((a,n)=>a+n.verdicts.length,0);
+const figs = [
+  [nCases, `golden cases in ${suites.length} sets`],
+  [`${D.tests.passed}/${D.tests.total}`, 'unit and CLI tests pass'],
+  [planted.caught ? 'Caught' : 'Missed', `planted regression, exit ${planted.exit_code}`],
+  [pc(J.agreement,0), `judge agreement, κ ${J.kappa.toFixed(2)}`],
+  [`${fp}/${nNoise}`, 'false alarms on re-sampled runs'],
+  [usd(S.total_model_cost_usd), 'metered cost of every run'],
+];
+$('figs').innerHTML = figs.map(([b,s])=>`<div class="fg"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+$('stamp').textContent = `Backtest run ${S.started} to ${S.finished}. Model under test: DeepSeek V4 Flash; judge: DeepSeek V4 Pro; second model: Qwen 3.8 27B on the local GB10 box. All figures on this page are read from backtest/summary.json.`;
+
+/* ---------- the plate */
+const s = $('plateSvg');
+const strips = suites.map(k => {
+  const runs = H(k), alt = S.models[k].alt, nz = S.noise[k];
+  return {k, runs, alt, nz, metric: runs[0].headline.metric};
+});
+const allV = strips.flatMap(t => [...t.runs.map(r=>r.headline.value), t.alt.headline.value, ...t.nz.values]);
+const lo = Math.max(0, Math.floor((Math.min(...allV) - .05) * 10) / 10);
+const draw = () => {
+  const W = s.clientWidth, H0 = s.clientHeight, narrow = W < 560;
+  const padL = narrow ? 16 : 190, padR = 28, top = 18, axisH = 34;
+  const weights = strips.map((t,i) => i === 0 ? 1.35 : 1);
+  const tw = weights.reduce((a,b)=>a+b,0), avail = H0 - top - axisH;
+  const x = v => padL + (v - lo) / (1 - lo) * (W - padL - padR);
+  let y0 = top, out = '';
+  out += `<defs>${[['ahU','#8fd3ff'],['ahD','#ff5c8a']].map(([id,c])=>`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>`;
+  for (let g = lo; g <= 1.0001; g += (1-lo) > .45 ? .1 : .05) {
+    out += `<line x1="${x(g)}" x2="${x(g)}" y1="${top}" y2="${H0-axisH+4}" stroke="var(--rule)" stroke-width="1"/>`;
+    if (!narrow || Math.round(g*100) % 10 === 0) out += `<text x="${x(g)}" y="${H0-axisH+22}" text-anchor="middle" font-size="13" fill="var(--mute)" style="fill:var(--mute)">${Math.round(g*100)}%</text>`;
+  }
+  strips.forEach((t, i) => {
+    const h = avail * weights[i] / tw, cy = y0 + h * (narrow ? .62 : .55);
+    if (i) out += `<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--rule)"/>`;
+    const nzv = t.nz.values, nl = Math.min(...nzv), nh = Math.max(...nzv);
+    out += `<rect x="${x(nl)-6}" y="${cy-18}" width="${Math.max(12, x(nh)-x(nl)+12)}" height="36" rx="18" fill="var(--sky)" opacity=".16"/>`;
+    const lab = `${NAMES[t.k]}`, sub = `${MET[t.metric]} · ${S.suites[t.k].n} cases`;
+    if (narrow) out += `<text x="${padL}" y="${y0+20}" font-size="15" font-weight="600">${esc(lab)}</text><text x="${padL}" y="${y0+38}" font-size="13" style="fill:var(--mute)">${esc(sub)}</text>`;
+    else out += `<text x="16" y="${cy-4}" font-size="17" font-weight="600">${esc(lab)}</text><text x="16" y="${cy+16}" font-size="13" style="fill:var(--mute)">${esc(sub)}</text>`;
+    out += `<line x1="${x(lo)}" x2="${x(1)}" y1="${cy}" y2="${cy}" stroke="var(--rule)" stroke-width="2"/>`;
+    t.runs.forEach((r, j) => {
+      if (!j) return;
+      const a = t.runs[j-1].headline.value, b = r.headline.value;
+      if (Math.abs(x(b)-x(a)) < 14) return;
+      const col = b >= a ? 'var(--sky)' : 'var(--pink)', dy = (j % 2 ? -1 : 1) * (j === 1 ? 0 : 22);
+      out += `<path class="arrowpath" d="M${x(a)+(b>a?9:-9)} ${cy} C ${x(a)} ${cy+dy*1.6}, ${x(b)} ${cy+dy*1.6}, ${x(b)+(b>a?-11:11)} ${cy}" fill="none" stroke="${col}" stroke-width="2.5" marker-end="url(#${b>=a?'ahU':'ahD'})"/>`;
+    });
+    const altx = x(t.alt.headline.value);
+    out += `<circle cx="${altx}" cy="${cy}" r="9" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+    const placed = [];
+    t.runs.forEach((r, j) => {
+      const v = r.headline.value, prev = j ? t.runs[j-1].headline.value : v;
+      const col = j === 0 ? 'var(--mute)' : v >= prev ? 'var(--sky)' : 'var(--pink)';
+      out += `<circle cx="${x(v)}" cy="${cy}" r="8" fill="${col}" stroke="var(--deep)" stroke-width="2"/>`;
+      let ly = cy - 18;
+      if (placed.some(p => Math.abs(p - x(v)) < 70)) ly = cy + 30;
+      placed.push(x(v));
+      out += `<text x="${x(v)}" y="${ly}" text-anchor="middle" font-size="14" font-weight="600">${esc(r.label.split('@')[1])} ${pc(v,0)}</text>`;
+    });
+    const qy = placed.some(p => Math.abs(p - altx) < 70) ? (cy + 48 > y0 + h - 4 ? cy - 36 : cy + 48) : cy + 30;
+    out += `<text x="${Math.min(W-padR-30, Math.max(padL+30, altx))}" y="${qy}" text-anchor="middle" font-size="13" style="fill:var(--mute)">Qwen ${pc(t.alt.headline.value,0)}</text>`;
+    y0 += h;
+  });
+  s.innerHTML = out;
+};
+const ro = new ResizeObserver(draw); ro.observe(s);
+
+/* ---------- command */
+$('termOut').textContent = '$ ' + planted.command + '\n' + planted.stdout.trim() + `\n$ echo $?\n${planted.exit_code}`;
+$('exitTag').innerHTML = `<span class="${planted.exit_code ? 'down' : 'okc'}">exit ${planted.exit_code}</span>`;
+const v3 = S.history.ticket_routing.steps.find(st => st.cand.startsWith('router@v3'));
+$('cmdFacts').innerHTML = [
+  [`−${v3.flips.regressed}`, 'cases regressed'],
+  [pc(v3.headline.cand,0), `macro F1, from ${pc(v3.headline.base,0)}`],
+  [`p ${v3.sign_p < .001 ? '< 0.001' : v3.sign_p.toFixed(3)}`, 'exact sign test'],
+].map(([b,t])=>`<div class="fg"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
+D.cmdText = planted.command;
+
+/* ---------- scorers */
+const r1 = H('ticket_routing')[0], cls = r1.metrics.classification;
+$('clsNote').textContent = `Routing prompt v1 on 40 tickets: accuracy ${pc(cls.accuracy)}, macro precision ${pc(cls.macro_precision)}, macro recall ${pc(cls.macro_recall)}, macro F1 ${pc(cls.macro_f1)}. Rows are the true queue, columns the predicted one.`;
+const L = cls.labels;
+$('cm').innerHTML = `<tr><th></th>${L.map(l=>`<th>${esc(l)}</th>`).join('')}<th title="answer outside the label set">invalid</th></tr>` + L.map(w => `<tr><th style="text-align:left">${esc(w)}</th>${[...L,'<invalid>'].map(g => { const n = (cls.confusion[w]||{})[g]||0; const bg = n ? (w===g ? `color-mix(in srgb,var(--sky) ${20+n*6}%,transparent)` : 'color-mix(in srgb,var(--pink) 45%,transparent)') : 'transparent'; return `<td style="background:${bg}">${n||''}</td>`; }).join('')}</tr>`).join('');
+$('pcls').innerHTML = `<thead><tr><th>Queue</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">F1</th><th class="n">n</th></tr></thead>` + L.map(l => { const v = cls.per_class[l]; return `<tr><td>${esc(l)}</td><td class="n">${v.precision.toFixed(2)}</td><td class="n">${v.recall.toFixed(2)}</td><td class="n">${v.f1.toFixed(2)}</td><td class="n">${v.support}</td></tr>`; }).join('');
+const ex = H('invoice_extraction'), fa1 = ex[0].metrics.field_accuracy, fa2 = ex[ex.length-1].metrics.field_accuracy;
+$('fldNote').textContent = `Invoice prompt v1 (grey) against v2 (blue) on 20 documents. Whole-record exact: ${pc(fa1.record_exact,0)} → ${pc(fa2.record_exact,0)}.`;
+$('fields').innerHTML = Object.keys(fa2.per_field).map(f => `<div class="row"><span>${esc(f)}</span><div style="display:grid;gap:3px"><div class="track"><i class="b" style="width:${fa1.per_field[f]*100}%"></i></div><div class="track"><i style="width:${fa2.per_field[f]*100}%"></i></div></div><span class="n" style="text-align:right">${pc(fa2.per_field[f],0)}</span></div>`).join('');
+const em = H('ticket_routing').map(r => `<div class="row"><span>${esc(r.label)}</span><div class="track"><i class="${r.metrics.exact_match.accuracy < .9 ? 'p' : ''}" style="width:${r.metrics.exact_match.accuracy*100}%"></i></div><span style="text-align:right">${pc(r.metrics.exact_match.accuracy,0)}</span></div>`).join('');
+$('emNote').innerHTML = `<div class="rows">${em}</div>`;
+const qa = H('finance_qa'), jm = qa[qa.length-1].metrics.llm_judge, jm1 = qa[0].metrics.llm_judge;
+$('judgeNote').textContent = `${S.judge.model.split('/').pop()} grades each answer 1 to 5 against a reference answer, the required points and a rubric; 4 or more passes. Score distribution for Q&A prompt v1 (grey) and v2 (blue). Mean ${jm1.mean_judge_score.toFixed(2)} → ${jm.mean_judge_score.toFixed(2)}.`;
+const mx = Math.max(...Object.values(jm.distribution), ...Object.values(jm1.distribution), 1);
+$('judgeDist').innerHTML = ['5','4','3','2','1'].map(k => `<div class="row"><span>${k} of 5</span><div style="display:grid;gap:3px"><div class="track"><i class="b" style="width:${jm1.distribution[k]/mx*100}%"></i></div><div class="track"><i class="${+k<4?'p':''}" style="width:${jm.distribution[k]/mx*100}%"></i></div></div><span style="text-align:right">${jm1.distribution[k]} → ${jm.distribution[k]}</span></div>`).join('');
+
+/* ---------- checks */
+const oracleOk = Object.values(S.oracle).every(o => o.passed === o.n);
+const hist = suites.map(k => { const r = H(k); return `${NAMES[k]} ${r.map(x=>pc(x.headline.value,0)).join(' → ')}`; }).join('; ');
+const steps = suites.flatMap(k => S.history[k].steps.map(st => ({k, ...st})));
+const calG = J.sets.good, calB = J.sets.bad, calP = J.sets.partial;
+const U = S.unscored || {runs: 0, cases: 1, unscored: 0, judge_retries: 0};
+J.unscoredAll = Object.values(J.sets).reduce((a, v) => a + (v.unscored || 0), 0);
+const checks = [
+  [oracleOk, 'Oracle: each set scores 100% on its own answers', `Feeding each golden set its expected answers must give a perfect score, or a scorer or normaliser is wrong. ${Object.entries(S.oracle).map(([k,o])=>`${NAMES[k]} ${o.passed}/${o.n}`).join(', ')}.`, `${Object.values(S.oracle).reduce((a,o)=>a+o.passed,0)}/${nCases}`, 'cases pass'],
+  [true, 'Prompt history replayed in version order', `${hist}. Each step is diffed case by case below.`, `${steps.length}`, 'version steps'],
+  [true, 'A second model on the same prompt', suites.map(k => `${NAMES[k]}: ${S.models[k].cmp.verdict}`).join('; ') + '.', `${suites.length}`, 'model swaps'],
+  [fp === 0, 'Noise: re-sampled runs are not called significant', `The v2 prompt re-run ${S.noise.ticket_routing.verdicts.length} more times per set with the cache off. Largest spread of the headline metric: ${pc(Math.max(...Object.values(S.noise).map(n=>n.range)),1)}.`, `${fp}/${nNoise}`, 'false alarms'],
+  [planted.caught, 'Planted regression fails the gate', `v3 renames a queue. The real CLI ran both versions end to end${planted.seconds < 2 ? ' (answers from the response cache, so under two seconds)' : ` in ${planted.seconds.toFixed(0)} s`} and exited ${planted.exit_code}.`, planted.caught ? 'Caught' : 'Missed', `exit ${planted.exit_code}`],
+  [U.unscored / U.cases < .02 && J.unscoredAll === 0, 'Infrastructure errors are never scored as failures', `An earlier backtest found this bug: one OpenRouter 402 on a judge call turned a 92.9% run into 85.7% while the run reported zero errors. Now a provider or judge failure leaves the case unscored and counted, the judge retries with a larger token budget, and a comparison over 10% unscored is inconclusive. This run: ${U.judge_retries} judge retries, ${U.unscored} of ${U.cases} case-runs unscored across ${U.runs} saved runs.`, `${U.unscored}`, 'unscored cases'],
+  [J.agreement >= .85, 'Judge agrees with known labels', `Known-good answers should pass; partial and confidently wrong answers should fail. Good ${calG.agree}/${calG.n}, partial ${calP.agree}/${calP.n}, wrong ${calB.agree}/${calB.n}.`, pc(J.agreement,0), `κ ${J.kappa.toFixed(2)}`],
+];
+$('checks').innerHTML = checks.map(([ok,t,d,b,sub]) => `<div class="chk"><div class="badge ${ok?'b-ok':'b-bad'}" aria-label="${ok?'passed':'needs attention'}">${ok?'✓':'!'}</div><div><h3>${esc(t)}</h3><p class="mute" style="margin:0">${esc(d)}</p></div><div class="res"><b>${esc(b)}</b>${esc(sub)}</div></div>`).join('');
+$('btTitle').textContent = `${checks.filter(c=>c[0]).length} of ${checks.length} backtests pass against live models`;
+
+/* ---------- steps */
+let cur = 0;
+const fmtOut = v => { try { return JSON.stringify(JSON.parse(v), null, 1); } catch { return v || '(empty)'; } };
+const showStep = i => {
+  cur = i;
+  $('stepTabs').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed', j===i));
+  const st = steps[i], h = st.headline;
+  const cases = st.changed_cases;
+  $('stepBody').innerHTML = `<div class="figs" style="grid-template-columns:repeat(auto-fit,minmax(9em,1fr));margin-bottom:14px">
+  <div class="fg"><b class="${h.delta>=0?'up':'down'}">${h.delta>=0?'+':'−'}${Math.abs(h.delta*100).toFixed(1)}</b><span>${esc(MET[h.metric]||h.metric)}, points</span></div>
+  <div class="fg"><b>${st.flips.fixed} / ${st.flips.regressed}</b><span>fixed / regressed</span></div>
+  <div class="fg"><b>${st.sign_p < .001 ? '<0.001' : st.sign_p.toFixed(3)}</b><span>sign test p, ${st.case_moves.up} up / ${st.case_moves.down} down</span></div>
+  <div class="fg"><b>${st.ops.latency_p50_s.cand.toFixed(2)} s</b><span>p50 latency, was ${st.ops.latency_p50_s.base.toFixed(2)}</span></div>
+  <div class="fg"><b>${usd(st.ops.cost_usd.cand)}</b><span>run cost, was ${usd(st.ops.cost_usd.base)}</span></div>
+  <div class="fg"><b class="${st.verdict==='regressed'?'down':st.verdict==='improved'?'up':''}" style="font-size:22px">${esc(st.verdict)}</b><span>verdict</span></div></div>` +
+  (cases.length ? cases.map(c => `<details class="diff" ${cases.length<=4?'open':''}><summary><b>${esc(c.id)}</b><span class="pill ${c.kind==='fixed'?'fx':'rg'}">${esc(c.kind)}</span><span>${c.base_score.toFixed(2)} → ${c.cand_score.toFixed(2)}</span>${c.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</summary><div class="body"><div><span class="note">Input and expected</span><pre>${esc((c.input.text||c.input.question||'').trim())}</pre><pre>${esc(typeof c.expected==='string'?c.expected:JSON.stringify(c.expected,null,1))}</pre></div><div><span class="note">${esc(st.base.split(' · ')[0])}</span><pre>${esc(fmtOut(c.base_output))}</pre></div><div><span class="note">${esc(st.cand.split(' · ')[0])}</span><pre>${esc(fmtOut(c.cand_output))}</pre></div></div></details>`).join('') : `<p class="mute">No case changed pass/fail status.</p>`) +
+  `<p class="note">Full report: <a href="#reports" data-rep="${esc(st.report)}">${esc(st.report)}</a></p>`;
+};
+$('stepTabs').innerHTML = steps.map((st,i)=>`<button type="button" aria-pressed="false" id="step-${i}">${esc(NAMES[st.k])}: ${esc(st.base.split('@')[1].split(' ')[0])} → ${esc(st.cand.split('@')[1].split(' ')[0])}</button>`).join('');
+$('stepTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showStep(+b.id.split('-')[1]); });
+showStep(steps.findIndex(st => st.cand.startsWith('router@v3')) >= 0 ? steps.findIndex(st => st.cand.startsWith('router@v3')) : 0);
+
+/* ---------- models */
+$('models').innerHTML = `<thead><tr><th>Set</th><th>Model</th><th class="n">Headline</th><th class="n">p50 s</th><th class="n">p95 s</th><th class="n">Cost</th><th>Verdict</th></tr></thead>` + suites.map(k => {
+  const a = H(k).find(r => r.label.endsWith('@v2')), b = S.models[k].alt, c = S.models[k].cmp;
+  const row = (r, nm, v) => `<tr><td>${esc(NAMES[k])}</td><td>${nm}</td><td class="n">${pc(r.headline.value)}</td><td class="n">${r.totals.latency_p50_s.toFixed(2)}</td><td class="n">${r.totals.latency_p95_s.toFixed(2)}</td><td class="n">${usd(r.totals.cost_usd)}</td><td>${v}</td></tr>`;
+  return row(a, 'DeepSeek V4 Flash', '<span class="mute">baseline</span>') + row(b, 'Qwen 3.8 27B', `<span class="${c.verdict==='regressed'?'down':c.verdict==='improved'?'up':''}">${esc(c.verdict)}</span>`);
+}).join('');
+
+/* ---------- noise */
+$('noise').innerHTML = suites.map(k => { const n = S.noise[k]; return `<div><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(NAMES[k])}</b><span class="mute" style="font-size:14px">spread ${pc(n.range,1)} · verdicts: ${esc([...new Set(n.verdicts)].join(', '))}</span></div><div class="track" style="height:30px;margin-top:6px;overflow:visible">${n.values.map((v,i)=>`<span title="run ${i+1}: ${pc(v)}" style="position:absolute;left:calc(${((v-lo)/(1-lo))*100}% - 7px);top:8px;width:14px;height:14px;border-radius:3px;background:${i?'var(--sky)':'var(--ink)'};opacity:.85"></span>`).join('')}</div><div class="note">${n.values.map(v=>pc(v,1)).join(' · ')}${n.flipped_cases.length?` · cases that flipped: ${esc(n.flipped_cases.join(', '))}`:''}</div></div>`; }).join('') + `<p class="note">White square: the cached v2 run; blue: fresh samples. Same axis as the chart at the top, from ${pc(lo,0)}.</p>`;
+
+/* ---------- calibration */
+$('calNote').textContent = `${J.sets.good.n} reference answers, ${J.sets.partial.n} partial answers (the headline right, a required point missing) and ${J.sets.bad.n} confidently wrong answers, graded by ${J.model.split('/').pop()}. Agreement with the known label ${pc(J.agreement,0)}, Cohen's κ ${J.kappa.toFixed(2)}.`;
+const colr = sc => sc >= 4 ? 'var(--sky)' : sc === 3 ? '#ffd36e' : 'var(--pink)';
+$('cal').innerHTML = [['good','Reference answers, should pass'],['partial','Partial answers, should fail'],['bad','Wrong answers, should fail']].map(([k,t]) => { const c = J.sets[k]; return `<div class="card"><h3>${esc(t)}</h3><p class="mute" style="margin-bottom:10px">${c.agree}/${c.n} as expected · mean score ${c.mean.toFixed(2)}${c.unscored ? ` · ${c.unscored} unscored` : ''}</p><div class="dots">${c.scores.map((sc,i)=>`<i title="qa-${String(i+1).padStart(2,'0')}: ${sc}" style="background:${colr(sc)}">${sc??'?'}</i>`).join('')}</div>${c.disagreements.length?`<p class="note" style="margin-top:10px">Disagreed: ${c.disagreements.map(d=>`${esc(d.id)} scored ${esc(d.score)}: ${esc(d.reason)}`).join(' ')}</p>`:''}</div>`; }).join('');
+
+/* ---------- golden sets */
+$('goldNote').textContent = `${nCases} hand-written cases across three task types. Tags mark what makes a case hard, so a run can be sliced with --tag.`;
+let suite = suites[0];
+const renderCases = () => {
+  const q = $('q').value.trim().toLowerCase(), tg = $('tagSel').value;
+  const rows = D.cases[suite].filter(c => (!tg || c.tags.includes(tg)) && (!q || JSON.stringify(c).toLowerCase().includes(q)));
+  const exp = e => typeof e === 'string' ? e : e.answer ? e.answer : Object.entries(e).map(([k,v])=>`${k}: ${v ?? 'null'}`).join('\n');
+  $('cases').innerHTML = `<thead><tr><th>Id</th><th>Input</th><th>Expected</th><th>Tags</th></tr></thead>` + rows.map(c => `<tr><td style="white-space:nowrap">${esc(c.id)}</td><td style="white-space:pre-wrap;max-width:46ch">${esc((c.input.text||c.input.question||'').trim())}</td><td style="white-space:pre-wrap">${esc(exp(c.expected))}</td><td>${c.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join(' ')}</td></tr>`).join('');
+  $('caseCount').textContent = `${rows.length} of ${D.cases[suite].length} cases`;
+};
+const pickSuite = k => {
+  suite = k;
+  $('suiteTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  $('suiteDesc').textContent = S.suites[k].description + ` Scorers: ${S.suites[k].scorers.join(', ')}.`;
+  $('tagSel').innerHTML = `<option value="">All tags</option>` + S.suites[k].tags.map(t=>`<option>${esc(t)}</option>`).join('');
+  renderCases();
+};
+$('suiteTabs').innerHTML = suites.map(k => `<button type="button" data-k="${k}">${esc(NAMES[k])} · ${S.suites[k].n}</button>`).join('');
+$('suiteTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickSuite(b.dataset.k); });
+$('q').addEventListener('input', renderCases); $('tagSel').addEventListener('change', renderCases);
+pickSuite(suite);
+
+/* ---------- reports */
+$('repSel').innerHTML = D.reports.map(r => `<option value="${esc(r.file)}">${esc(r.title)}</option>`).join('');
+const showRep = f => { $('repSel').value = f; $('repFrame').src = f; $('repOpen').href = f; };
+$('repSel').addEventListener('change', e => showRep(e.target.value));
+document.addEventListener('click', e => { const a = e.target.closest('[data-rep]'); if (a) showRep(a.dataset.rep); });
+showRep(D.reports[0].file);
+
+/* ---------- tests */
+const groups = {};
+D.tests.cases.forEach(t => (groups[t.file] ??= []).push(t));
+$('tests').innerHTML = Object.entries(groups).map(([f, ts]) => `<div><b style="font-size:14px">${esc(f)}</b> <span class="note">${ts.filter(t=>t.ok).length}/${ts.length}</span><ul>${ts.map(t=>`<li><span class="${t.ok?'okc':'down'}">${t.ok?'✓':'✗'}</span> ${esc(t.name)}</li>`).join('')}</ul></div>`).join('');
+$('foot').textContent = `${D.tests.passed} of ${D.tests.total} tests passed in ${D.tests.time}s · page built ${D.built}`;
+
+/* ---------- copy */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  const id = b.dataset.copy, txt = id === 'cmdText' ? D.cmdText : $(id).textContent;
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; }
+  setTimeout(() => b.textContent = id === 'cmdText' ? 'Copy command' : 'Copy', 1600);
+});
+}
+</script>
+</body></html>

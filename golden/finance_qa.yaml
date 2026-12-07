@@ -1,0 +1,182 @@
+name: finance_qa
+task: qa
+description: Short-answer questions on finance, backtesting and ML evaluation, graded by an LLM judge against a
+  reference answer and a list of required points.
+scorers:
+- type: llm_judge
+  model: openrouter/deepseek/deepseek-v4-pro
+  pass_threshold: 4
+  rubric: Every required point must be present and correct. Numbers must match the reference within the stated tolerance.
+    Penalise confident false statements more than omissions. Do not reward length.
+cases:
+- id: qa-01
+  input:
+    question: A company's revenue grew from $40M to $58M over 3 years. What is the compound annual growth rate?
+  expected:
+    answer: 'About 13.2% per year: (58/40)^(1/3) − 1 = 1.45^(1/3) − 1 ≈ 0.132.'
+    must_include:
+    - CAGR ≈ 13.2% (13.1–13.3% acceptable)
+    - uses the compound formula, not 45%/3 = 15%
+  tags:
+  - math
+- id: qa-02
+  input:
+    question: What is survivorship bias in a stock backtest, and how do you avoid it?
+  expected:
+    answer: Testing only on companies that still exist today drops the ones that went bankrupt, were delisted or
+      acquired, which inflates historical returns. Avoid it by using point-in-time constituent lists that include
+      delisted securities and their final returns.
+    must_include:
+    - excluding delisted/failed firms inflates results
+    - 'fix: point-in-time universe including delisted securities'
+  tags:
+  - concept
+  - backtesting
+- id: qa-03
+  input:
+    question: What is look-ahead bias? Give one concrete example.
+  expected:
+    answer: 'Using information in a backtest that would not have been available at the decision time. Example: trading
+      on quarterly earnings on the fiscal quarter-end date, when they were only published weeks later; or using
+      restated data.'
+    must_include:
+    - 'definition: using data not available at the time'
+    - a concrete, correct example
+  tags:
+  - concept
+  - backtesting
+- id: qa-04
+  input:
+    question: A classifier flags 50 transactions as fraud; 40 are truly fraud. There were 80 fraudulent transactions
+      in total. What are precision and recall?
+  expected:
+    answer: Precision = 40/50 = 0.80. Recall = 40/80 = 0.50.
+    must_include:
+    - precision 0.80
+    - recall 0.50
+  tags:
+  - math
+  - ml
+- id: qa-05
+  input:
+    question: Why can accuracy be a misleading metric for fraud detection?
+  expected:
+    answer: Fraud is rare, so a model that predicts 'not fraud' for everything gets very high accuracy while catching
+      nothing. Use precision, recall, F1, PR-AUC or cost-weighted metrics instead.
+    must_include:
+    - class imbalance makes the trivial classifier score high
+    - names a better metric (precision/recall/F1/PR-AUC)
+  tags:
+  - concept
+  - ml
+- id: qa-06
+  input:
+    question: A bond pays a 5% annual coupon and is priced at par. If market yields rise to 6%, does its price go
+      up or down, and why?
+  expected:
+    answer: Down. Its fixed 5% coupon is now below what new bonds pay, so its price falls until its yield to maturity
+      rises to about 6%. Bond prices move inversely to yields.
+    must_include:
+    - price goes down
+    - inverse price/yield relationship explained
+  tags:
+  - concept
+  - fixed-income
+- id: qa-07
+  input:
+    question: What is the difference between a stock's beta and its correlation with the market?
+  expected:
+    answer: Correlation measures how consistently it moves with the market (−1 to 1), unitless and ignoring magnitude.
+      Beta = correlation × (stock volatility / market volatility), so it measures the size of the move relative
+      to the market; a stock can have low correlation but high beta if it's very volatile.
+    must_include:
+    - correlation is direction/consistency without magnitude
+    - beta = corr × σ_stock/σ_market (scales by relative volatility)
+  tags:
+  - concept
+- id: qa-08
+  input:
+    question: An LLM extraction pipeline gets 95% field-level accuracy across 6 fields. If errors were independent,
+      roughly what share of documents would be fully correct?
+  expected:
+    answer: About 0.95^6 ≈ 73.5% of documents would have all six fields right.
+    must_include:
+    - ≈ 73–74%
+    - computes 0.95^6
+  tags:
+  - math
+  - ml
+- id: qa-09
+  input:
+    question: What does a Sharpe ratio of 1.5 mean, and what's one weakness of the metric?
+  expected:
+    answer: 'Excess return over the risk-free rate is 1.5 times the volatility of returns (usually annualized).
+      Weaknesses: it treats upside and downside volatility the same, assumes roughly normal returns and ignores
+      tail risk, and can be gamed by illiquid or smoothed returns.'
+    must_include:
+    - excess return per unit of volatility
+    - a valid weakness
+  tags:
+  - concept
+- id: qa-10
+  input:
+    question: What is overfitting in a trading strategy and name two ways to detect it.
+  expected:
+    answer: Tuning a strategy to noise in historical data so it looks good in-sample but fails out of sample. Detect
+      it with walk-forward / out-of-sample testing, counting the number of trials (deflated Sharpe), checking parameter
+      stability, or comparing in-sample and out-of-sample performance.
+    must_include:
+    - 'definition: fits noise, fails out of sample'
+    - two valid detection methods
+  tags:
+  - concept
+  - backtesting
+- id: qa-11
+  input:
+    question: If a prompt change raises accuracy on a 40-case golden set from 85% to 90%, is that a meaningful improvement?
+  expected:
+    answer: Not necessarily. That is 2 cases out of 40; run-to-run noise and sampling error at n=40 are about ±5–11
+      points, so you need a paired test (McNemar, paired bootstrap), more cases, or repeated runs before calling
+      it real.
+    must_include:
+    - 2 cases out of 40 is within noise
+    - recommends a paired significance test or larger set / repeated runs
+  tags:
+  - ml
+  - eval
+- id: qa-12
+  input:
+    question: What is the difference between EBITDA and free cash flow?
+  expected:
+    answer: EBITDA is earnings before interest, taxes, depreciation and amortization, an accrual-based operating
+      profit proxy. Free cash flow is operating cash flow minus capital expenditures, so it reflects actual cash
+      after working capital changes, taxes, interest (in most definitions) and capex.
+    must_include:
+    - EBITDA excludes capex and working capital, accrual-based
+    - FCF = operating cash flow − capex
+  tags:
+  - concept
+  - accounting
+- id: qa-13
+  input:
+    question: A portfolio is 60% stocks (expected return 8%) and 40% bonds (expected return 3%). What is its expected
+      return?
+  expected:
+    answer: 0.6 × 8% + 0.4 × 3% = 4.8% + 1.2% = 6.0%.
+    must_include:
+    - 6.0%
+  tags:
+  - math
+- id: qa-14
+  input:
+    question: Why should an LLM-as-judge itself be evaluated, and how?
+  expected:
+    answer: Judges have biases (position, verbosity, self-preference) and can be wrong, so their scores are only
+      trustworthy once checked. Grade a labeled calibration set of known-good and known-bad answers (or human-labeled
+      answers), measure agreement (accuracy, Cohen's kappa), and re-check when the judge model or rubric changes.
+    must_include:
+    - judges are biased/error-prone
+    - validate against human or known labels and measure agreement
+  tags:
+  - ml
+  - eval

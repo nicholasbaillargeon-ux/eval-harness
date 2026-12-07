@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ticket_routing router@v1</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111315);--ink:light-dark(#15171a,#e9ebee);--mute:light-dark(#5d636b,#9aa1aa);--rule:light-dark(#e3e6ea,#2a2e33);--panel:light-dark(#f5f6f8,#181b1e);--up:light-dark(#0b7a3e,#4cc98a);--down:light-dark(#c62a1c,#ff6b5e);--acc:#ff4f00}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:auto;padding:28px max(4vw,16px) 60px}h1{font-size:30px;line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}h2{font-size:19px;margin:34px 0 10px}
+.sub{color:var(--mute)}.verdict{display:inline-block;padding:4px 10px;border-radius:6px;font-weight:600;margin:12px 0}
+.v-improved{background:color-mix(in srgb,var(--up) 18%,transparent);color:var(--up)}.v-regressed{background:color-mix(in srgb,var(--down) 18%,transparent);color:var(--down)}.v-other{background:var(--panel)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin:14px 0}.kpi{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-space:nowrap}.up{color:var(--up)}.down{color:var(--down)}
+details{border:1px solid var(--rule);border-radius:8px;margin:6px 0;background:var(--panel)}summary{cursor:pointer;padding:9px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tag{font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid var(--rule);color:var(--mute)}.k-regressed{color:var(--down);font-weight:600}.k-fixed{color:var(--up);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:0 12px 12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font:12.5px/1.45 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px;max-height:320px;overflow:auto}
+.bar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.cm td{text-align:center}.warn{background:color-mix(in srgb,var(--acc) 14%,transparent);padding:8px 12px;border-radius:6px}
+</style></head><body><main>
+
+
+
+<h1>ticket_routing · router@v1</h1>
+<div class="sub">openrouter/deepseek/deepseek-v4-flash · 40 cases · 2026-12-07T02:30:35+00:00</div>
+<div class="kpis">
+<div class="kpi"><span>macro_f1</span><b>92.2%</b></div>
+<div class="kpi"><span>Cases passed</span><b>37/40</b>0 errors</div>
+<div class="kpi"><span>Latency p50 / p95</span><b>1.78 s</b>p95 2.46 s</div>
+<div class="kpi"><span>Cost</span><b>$0.0005</b>judge $0.0000</div>
+</div>
+<h2>classification</h2>
+<div class="scroll"><table><tr><th>Class</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">F1</th><th class="n">Support</th></tr>
+<tr><td>billing</td><td class="n">0.89</td><td class="n">0.89</td><td class="n">0.89</td><td class="n">9</td></tr><tr><td>technical</td><td class="n">0.91</td><td class="n">1.00</td><td class="n">0.95</td><td class="n">10</td></tr><tr><td>account</td><td class="n">1.00</td><td class="n">1.00</td><td class="n">1.00</td><td class="n">8</td></tr><tr><td>sales</td><td class="n">0.86</td><td class="n">0.86</td><td class="n">0.86</td><td class="n">7</td></tr><tr><td>other</td><td class="n">1.00</td><td class="n">0.83</td><td class="n">0.91</td><td class="n">6</td></tr></table></div>
+<h2>Confusion matrix <span class="sub">(rows = expected, columns = predicted)</span></h2><div class="scroll"><table class="cm"><tr><th></th><th>billing</th><th>technical</th><th>account</th><th>sales</th><th>other</th><th>invalid</th></tr>
+<tr><th>billing</th><td>8</td><td>1</td><td></td><td></td><td></td><td></td></tr><tr><th>technical</th><td></td><td>10</td><td></td><td></td><td></td><td></td></tr><tr><th>account</th><td></td><td></td><td>8</td><td></td><td></td><td></td></tr><tr><th>sales</th><td>1</td><td></td><td></td><td>6</td><td></td><td></td></tr><tr><th>other</th><td></td><td></td><td></td><td>1</td><td>5</td><td></td></tr></table></div>
+
+
+<h2>exact_match</h2>
+
+
+
+
+<h2>Cases</h2>
+<details><summary><b>t24</b><span class="k-regressed">fail</span><span>0.00</span><span class="sub">2.43 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "The export feature has been broken for two weeks, I want a refund for this month."
+}</pre><b>Expected</b><pre>"billing"</pre></div><div><b>Output</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 0.0,
+  "passed": false,
+  "detail": {
+   "got": "technical",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 0.0,
+  "passed": false,
+  "detail": {
+   "got": "technical",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t32</b><span class="k-regressed">fail</span><span>0.00</span><span class="sub">1.78 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Our trial ends tomorrow, how do we convert to a paid annual plan?"
+}</pre><b>Expected</b><pre>"sales"</pre></div><div><b>Output</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 0.0,
+  "passed": false,
+  "detail": {
+   "got": "billing",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 0.0,
+  "passed": false,
+  "detail": {
+   "got": "billing",
+   "want": "sales"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t40</b><span class="k-regressed">fail</span><span>0.00</span><span class="sub">1.73 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "We are a reseller in Brazil, interested in a partnership agreement."
+}</pre><b>Expected</b><pre>"other"</pre></div><div><b>Output</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 0.0,
+  "passed": false,
+  "detail": {
+   "got": "sales",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 0.0,
+  "passed": false,
+  "detail": {
+   "got": "sales",
+   "want": "other"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t01</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.73 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "I was charged twice for my March subscription. Please refund the duplicate."
+}</pre><b>Expected</b><pre>"billing"</pre></div><div><b>Output</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t02</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.47 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Our invoice shows 45 seats but we only have 30 users. Can you correct it?"
+}</pre><b>Expected</b><pre>"billing"</pre></div><div><b>Output</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t03</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.97 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "How do I change the credit card on file? The old one expired."
+}</pre><b>Expected</b><pre>"billing"</pre></div><div><b>Output</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t04</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.78 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Can I get a VAT invoice with our company tax ID on it for last quarter?"
+}</pre><b>Expected</b><pre>"billing"</pre></div><div><b>Output</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t05</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.75 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "The dashboard throws a 500 error whenever I filter by date range."
+}</pre><b>Expected</b><pre>"technical"</pre></div><div><b>Output</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t06</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.02 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Webhook deliveries to our endpoint started failing with timeouts yesterday at 14:00 UTC."
+}</pre><b>Expected</b><pre>"technical"</pre></div><div><b>Output</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t07</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.09 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "The CSV export cuts off at 10,000 rows. Is that a bug?"
+}</pre><b>Expected</b><pre>"technical"</pre></div><div><b>Output</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t08</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.50 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Your Salesforce integration isn\u0027t syncing new contacts since the update."
+}</pre><b>Expected</b><pre>"technical"</pre></div><div><b>Output</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t09</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.10 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Pages take 20+ seconds to load from our Frankfurt office, fine from home."
+}</pre><b>Expected</b><pre>"technical"</pre></div><div><b>Output</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t10</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.81 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "I forgot my password and the reset email never arrives."
+}</pre><b>Expected</b><pre>"account"</pre></div><div><b>Output</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t11</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.42 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Please remove john.doe@acme.com from our workspace, he left the company."
+}</pre><b>Expected</b><pre>"account"</pre></div><div><b>Output</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t12</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.42 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "I lost my phone and can\u0027t get past two-factor authentication."
+}</pre><b>Expected</b><pre>"account"</pre></div><div><b>Output</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t13</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.25 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "How do I transfer workspace ownership to my colleague?"
+}</pre><b>Expected</b><pre>"account"</pre></div><div><b>Output</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t14</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">4.07 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "We want to delete our account and all associated data under GDPR."
+}</pre><b>Expected</b><pre>"account"</pre></div><div><b>Output</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t15</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.03 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "We\u0027re evaluating you against two competitors. Can we get a demo next week?"
+}</pre><b>Expected</b><pre>"sales"</pre></div><div><b>Output</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t16</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.71 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "What would Enterprise cost for about 400 users with SSO?"
+}</pre><b>Expected</b><pre>"sales"</pre></div><div><b>Output</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t17</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.61 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Do you offer nonprofit discounts? We\u0027re a registered charity looking to sign up."
+}</pre><b>Expected</b><pre>"sales"</pre></div><div><b>Output</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t18</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.67 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "We\u0027d like to add the analytics add-on to our plan. Who do I talk to?"
+}</pre><b>Expected</b><pre>"sales"</pre></div><div><b>Output</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t19</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">0.92 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Love the new design! The dark mode is great."
+}</pre><b>Expected</b><pre>"other"</pre></div><div><b>Output</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t20</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.93 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "We run a podcast for ops leaders and would love to interview your CEO."
+}</pre><b>Expected</b><pre>"other"</pre></div><div><b>Output</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t21</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.65 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Congratulations, you have been selected for a $500 gift card, click here."
+}</pre><b>Expected</b><pre>"other"</pre></div><div><b>Output</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t22</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.27 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Are you hiring backend engineers in Lisbon?"
+}</pre><b>Expected</b><pre>"other"</pre></div><div><b>Output</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t23</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.43 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "I was charged for an upgrade to Pro that I never asked for."
+}</pre><b>Expected</b><pre>"billing"</pre></div><div><b>Output</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t25</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.84 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Our API calls return 401 since I rotated the key this morning."
+}</pre><b>Expected</b><pre>"technical"</pre></div><div><b>Output</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t26</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.30 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Can\u0027t log in through Okta SSO, it says SAML assertion invalid."
+}</pre><b>Expected</b><pre>"technical"</pre></div><div><b>Output</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t27</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.74 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "We need 20 more seats before Monday\u0027s onboarding. Can you send a quote?"
+}</pre><b>Expected</b><pre>"sales"</pre></div><div><b>Output</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t28</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.34 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "How do I add a new user? I\u0027m the admin and the invite button is greyed out."
+}</pre><b>Expected</b><pre>"account"</pre></div><div><b>Output</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t29</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.34 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Is there a cheaper plan? Paying for Pro but only using basic features. Want to downgrade."
+}</pre><b>Expected</b><pre>"billing"</pre></div><div><b>Output</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t30</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.29 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "The mobile app crashes when I open it after updating my payment details."
+}</pre><b>Expected</b><pre>"technical"</pre></div><div><b>Output</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t31</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.44 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Does your product support SOC 2? Our procurement team needs the report before we buy."
+}</pre><b>Expected</b><pre>"sales"</pre></div><div><b>Output</b><pre>sales</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "sales",
+   "want": "sales"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t33</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">0.98 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "my acount got locked after too many atempts pls help asap!!!"
+}</pre><b>Expected</b><pre>"account"</pre></div><div><b>Output</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t34</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.08 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "refund??? i cancelled in jan"
+}</pre><b>Expected</b><pre>"billing"</pre></div><div><b>Output</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t35</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.15 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Bonjour, la synchronisation avec Google Agenda ne fonctionne plus depuis hier."
+}</pre><b>Expected</b><pre>"technical"</pre></div><div><b>Output</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t36</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.93 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Hola, necesito una factura con los datos fiscales de mi empresa."
+}</pre><b>Expected</b><pre>"billing"</pre></div><div><b>Output</b><pre>billing</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "billing",
+   "want": "billing"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t37</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">2.74 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "RE: RE: FW: see below — still no access for the new hire, ticket #4412"
+}</pre><b>Expected</b><pre>"account"</pre></div><div><b>Output</b><pre>account</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "account",
+   "want": "account"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t38</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.69 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "500"
+}</pre><b>Expected</b><pre>"technical"</pre></div><div><b>Output</b><pre>technical</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "technical",
+   "want": "technical"
+  }
+ }
+}</pre></div></div></details><details><summary><b>t39</b><span class="k-fixed">pass</span><span>1.00</span><span class="sub">1.34 s</span></summary>
+<div class="cols"><div><b>Input</b><pre>{
+ "text": "Just wanted to say your support agent Maria was super helpful last week."
+}</pre><b>Expected</b><pre>"other"</pre></div><div><b>Output</b><pre>other</pre><pre>{
+ "classification": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ },
+ "exact_match": {
+  "score": 1.0,
+  "passed": true,
+  "detail": {
+   "got": "other",
+   "want": "other"
+  }
+ }
+}</pre></div></div></details>
+
+<p class="sub" style="margin-top:40px">Generated by evalh</p>
+</main></body></html>

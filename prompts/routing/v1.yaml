@@ -1,0 +1,13 @@
+name: router
+version: v1
+model: openrouter/deepseek/deepseek-v4-flash
+params:
+  temperature: 0
+  max_tokens: 2500
+  reasoning_effort: low
+notes: First draft. Label list only.
+user: |
+  Classify this support ticket into one of: billing, technical, account, sales, other.
+  Reply with the label only.
+
+  Ticket: {{ text }}
