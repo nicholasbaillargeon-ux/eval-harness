@@ -58,3 +58,13 @@ The backtest checks that each suite's own answers score 100% (oracle), replays t
 models, re-samples identical configs to measure the noise floor and check false positives, runs a
 planted regression through the real CLI, and calibrates the LLM judge on known-good, partial and
 known-bad answers. Results land in `backtest/summary.json` and `backtest/reports/`.
+
+## Serve the showcase site
+
+```
+.venv/bin/python scripts/build_site.py   # writes site/dist from backtest/
+deploy/run.sh                            # nginx container on port 8120 (PORT=... to change)
+```
+
+The container serves `site/dist` read-only, so a rebuild shows up without redeploying. It runs as
+your uid so it can read files saved with a restrictive umask.
